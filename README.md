@@ -71,4 +71,4 @@ npm start
 
 - Репозиторий frontend: https://github.com/YTAlexVid/clowncode-frontend
 - Репозиторий backend: https://github.com/YTAlexVid/clowncode-backend
-- Jira: https://clowncode.atlassian.net
+- Jira: https://clowncodeproject.atlassian.net
