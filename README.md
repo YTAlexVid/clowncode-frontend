@@ -20,7 +20,7 @@ ClownCode позволяет пользователям решать алгор�
 
 Дизайн всех экранов в Figma (3 экрана × 3 устройства):
 
-🔗 **[Открыть прототипы в Figma](https://www.figma.com/PLACEHOLDER)**
+🔗 **[Открыть прототипы в Figma](https://www.figma.com/design/ORNn7eyzK8AFbe0kfEngcc/Untitled?node-id=0-1&t=tCqUteqcWZIpRDB2-1)**
 
 | Экран | Mobile 375×812 | Tablet 768×1024 | Desktop 1440×900 |
 |---|---|---|---|
@@ -50,7 +50,7 @@ ClownCode позволяет пользователям решать алгор�
 
 Документация по взаимодействию с backend API:
 
-🔗 **[API Description](https://github.com/PLACEHOLDER/clowncode-backend/blob/main/docs/API_DESCRIPTION.md)**
+🔗 **[API Description](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/API_DESCRIPTION.md)**
 
 Базовый URL: `http://localhost:8000`
 
@@ -69,6 +69,6 @@ npm start
 
 ## Ссылки
 
-- Репозиторий frontend: https://github.com/PLACEHOLDER/clowncode-frontend
-- Репозиторий backend: https://github.com/PLACEHOLDER/clowncode-backend
+- Репозиторий frontend: https://github.com/YTAlexVid/clowncode-frontend
+- Репозиторий backend: https://github.com/YTAlexVid/clowncode-backend
 - Jira: https://clowncode.atlassian.net
