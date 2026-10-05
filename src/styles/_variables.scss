@@ -1,0 +1,26 @@
+// Цвета
+$primary: #6c5ce7;
+$primary-dark: #5848d4;
+$primary-light: #efedff;
+$bg: #f5f6fb;
+$surface: #ffffff;
+$text: #1f2233;
+$text-muted: #6b7088;
+$border: #e3e5f0;
+
+$success: #1f9d63;
+$success-bg: #e6f6ee;
+$danger: #d93a4a;
+$danger-bg: #fdecee;
+$warning: #c78a0a;
+$warning-bg: #fdf3dc;
+
+// Размеры
+$radius: 12px;
+$radius-lg: 18px;
+$shadow: 0 8px 30px rgba(40, 40, 90, 0.08);
+$font: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif;
+
+// Breakpoints (Mobile 375, Tablet 768, Desktop 1440 из Figma)
+$bp-tablet: 768px;
+$bp-desktop: 1100px;

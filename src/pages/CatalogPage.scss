@@ -1,0 +1,141 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.catalog {
+  @include flex-column(20px);
+
+  &__head {
+    @include flex(row, space-between, flex-end, 12px);
+
+    h1 {
+      font-size: 24px;
+    }
+
+    p {
+      margin-top: 4px;
+      color: $text-muted;
+      font-size: 14px;
+    }
+  }
+
+  &__count {
+    color: $primary;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__filters {
+    @include flex(column, flex-start, stretch, 12px);
+    padding: 14px 16px;
+    @include card;
+
+    @include from-desktop {
+      flex-direction: row;
+      gap: 40px;
+    }
+  }
+
+  &__group {
+    @include flex(row, flex-start, center, 8px);
+    flex-wrap: wrap;
+
+    > span {
+      min-width: 70px;
+      color: $text-muted;
+      font-size: 13px;
+    }
+  }
+}
+
+.chip {
+  padding: 5px 12px;
+  border: 1px solid $border;
+  border-radius: 999px;
+  background: $surface;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    border-color: $primary;
+  }
+
+  &--active {
+    background: $primary;
+    border-color: $primary;
+    color: #fff;
+  }
+}
+
+.tasks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  @include card;
+  overflow: hidden;
+
+  li + li {
+    border-top: 1px solid $border;
+  }
+
+  &__row {
+    @include flex(row, flex-start, center, 12px);
+    flex-wrap: wrap;
+    width: 100%;
+    padding: 14px 18px;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s;
+
+    &:hover {
+      background: $primary-light;
+    }
+  }
+
+  &__id {
+    color: $text-muted;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__title {
+    flex: 1 1 200px;
+    font-weight: 600;
+  }
+
+  &__topic {
+    min-width: 70px;
+    color: $text-muted;
+    font-size: 13px;
+  }
+}
+
+.pagination {
+  @include flex(row, center, center, 6px);
+
+  button {
+    min-width: 36px;
+    padding: 7px 12px;
+    border: 1px solid $border;
+    border-radius: 8px;
+    background: $surface;
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      border-color: $primary;
+    }
+
+    &.is-active {
+      background: $primary;
+      border-color: $primary;
+      color: #fff;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+}

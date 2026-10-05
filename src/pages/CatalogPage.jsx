@@ -1,0 +1,152 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { getTasks } from '../api/client';
+import { TOPICS } from '../api/mockData';
+import DifficultyBadge from '../components/DifficultyBadge';
+import ErrorState from '../components/ErrorState';
+import Header from '../components/Header';
+import Spinner from '../components/Spinner';
+import './CatalogPage.scss';
+
+const LEVELS = ['Easy', 'Medium', 'Hard'];
+const PAGE_SIZE = 5;
+
+export default function CatalogPage() {
+  const navigate = useNavigate();
+  const [tasks, setTasks] = useState([]);
+  const [status, setStatus] = useState('loading'); // loading | ready | error
+  const [difficulty, setDifficulty] = useState(null);
+  const [topic, setTopic] = useState(null);
+  const [page, setPage] = useState(1);
+
+  const load = useCallback(async () => {
+    setStatus('loading');
+    try {
+      setTasks(await getTasks());
+      setStatus('ready');
+    } catch {
+      setStatus('error');
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const filtered = tasks.filter(
+    (t) => (!difficulty || t.difficulty === difficulty) && (!topic || t.topic === topic)
+  );
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const visible = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+
+  const toggle = (current, value, setter) => {
+    setter(current === value ? null : value);
+    setPage(1);
+  };
+
+  const reset = () => {
+    setDifficulty(null);
+    setTopic(null);
+    setPage(1);
+  };
+
+  return (
+    <div className="page">
+      <Header />
+      <main className="container catalog">
+        <div className="catalog__head">
+          <div>
+            <h1>Task catalog</h1>
+            <p>Sharpen your skills with focused algorithm challenges</p>
+          </div>
+          {status === 'ready' && <span className="catalog__count">{filtered.length} tasks</span>}
+        </div>
+
+        <div className="catalog__filters">
+          <div className="catalog__group">
+            <span>Difficulty</span>
+            {LEVELS.map((l) => (
+              <button
+                key={l}
+                type="button"
+                className={`chip${difficulty === l ? ' chip--active' : ''}`}
+                onClick={() => toggle(difficulty, l, setDifficulty)}
+              >
+                {l}
+              </button>
+            ))}
+          </div>
+          <div className="catalog__group">
+            <span>Topic</span>
+            {TOPICS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={`chip${topic === t ? ' chip--active' : ''}`}
+                onClick={() => toggle(topic, t, setTopic)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {status === 'loading' && <Spinner label="Loading tasks…" />}
+
+        {status === 'error' && (
+          <ErrorState
+            title="Failed to load tasks"
+            text="Check your connection and try again"
+            actionLabel="Retry"
+            onAction={load}
+          />
+        )}
+
+        {status === 'ready' && filtered.length === 0 && (
+          <ErrorState
+            tone="empty"
+            title="No tasks match your filters"
+            actionLabel="Reset filters"
+            onAction={reset}
+          />
+        )}
+
+        {status === 'ready' && filtered.length > 0 && (
+          <>
+            <ul className="tasks">
+              {visible.map((t) => (
+                <li key={t.id}>
+                  <button type="button" className="tasks__row" onClick={() => navigate(`/tasks/${t.id}`)}>
+                    <span className="tasks__id">{String(t.id).padStart(4, '0')}</span>
+                    <span className="tasks__title">{t.title}</span>
+                    <DifficultyBadge level={t.difficulty} />
+                    <span className="tasks__topic">{t.topic}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+
+            <nav className="pagination" aria-label="Pagination">
+              <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>
+                Previous
+              </button>
+              {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className={n === page ? 'is-active' : ''}
+                  onClick={() => setPage(n)}
+                >
+                  {n}
+                </button>
+              ))}
+              <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)}>
+                Next
+              </button>
+            </nav>
+          </>
+        )}
+      </main>
+    </div>
+  );
+}

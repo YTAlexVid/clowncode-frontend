@@ -1,0 +1,88 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.logo {
+  @include flex(row, flex-start, center, 10px);
+  color: $text;
+
+  &__icon {
+    @include flex-center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: $primary;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__text {
+    @include flex-column;
+    line-height: 1.15;
+
+    small {
+      color: $text-muted;
+      font-size: 11px;
+    }
+  }
+
+  &--large {
+    @include flex(column, center, center, 8px);
+    text-align: center;
+
+    .logo__icon {
+      width: 48px;
+      height: 48px;
+      font-size: 17px;
+    }
+
+    .logo__text {
+      align-items: center;
+    }
+
+    strong {
+      font-size: 20px;
+    }
+  }
+}
+
+.header {
+  @include flex(row, space-between, center, 12px);
+  padding: 12px 16px;
+  background: $surface;
+  border-bottom: 1px solid $border;
+
+  @include from-tablet {
+    padding: 12px 32px;
+  }
+
+  &__logo {
+    text-decoration: none !important;
+  }
+
+  &__actions {
+    @include flex(row, flex-end, center, 12px);
+  }
+
+  &__signout {
+    border: 0;
+    background: transparent;
+    color: $text-muted;
+    cursor: pointer;
+
+    &:hover {
+      color: $primary;
+    }
+  }
+
+  &__avatar {
+    @include flex-center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: $primary-light;
+    color: $primary;
+    font-size: 12px;
+    font-weight: 700;
+  }
+}

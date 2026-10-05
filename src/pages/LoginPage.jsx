@@ -1,0 +1,116 @@
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { login } from '../api/client';
+import Alert from '../components/Alert';
+import FormField from '../components/FormField';
+import { Logo } from '../components/Header';
+import './LoginPage.scss';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate({ email, password }) {
+  const errors = {};
+  if (!EMAIL_RE.test(email)) errors.email = 'Enter a valid email address';
+  if (password.length < 8) errors.password = 'Password must be at least 8 characters';
+  return errors;
+}
+
+export default function LoginPage() {
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState({});
+  const [apiError, setApiError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [remember, setRemember] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  const onChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: undefined });
+  };
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    setApiError('');
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length > 0) return;
+
+    setLoading(true);
+    try {
+      const data = await login(form.email, form.password);
+      localStorage.setItem('token', data.access_token);
+      navigate('/tasks');
+    } catch (err) {
+      setApiError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="login">
+      <form className="login__card" onSubmit={onSubmit} noValidate>
+        <Logo large />
+        <div className="login__intro">
+          <h1>Welcome Back!</h1>
+          <p>Log in to continue solving the problems</p>
+        </div>
+
+        {apiError && <Alert onClose={() => setApiError('')}>{apiError}</Alert>}
+
+        <FormField
+          id="email"
+          name="email"
+          type="email"
+          label="Email"
+          placeholder="name@example.com"
+          value={form.email}
+          onChange={onChange}
+          error={errors.email}
+        />
+        <FormField
+          id="password"
+          name="password"
+          type={showPassword ? 'text' : 'password'}
+          label="Password"
+          placeholder="••••••••"
+          value={form.password}
+          onChange={onChange}
+          error={errors.password}
+          rightSlot={
+            <button
+              type="button"
+              className="login__eye"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+            >
+              {showPassword ? 'Hide' : 'Show'}
+            </button>
+          }
+        />
+
+        <div className="login__row">
+          <label className="login__remember">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />
+            Remember me
+          </label>
+          <a href="#forgot">Forgot password?</a>
+        </div>
+
+        <button type="submit" className="btn btn--primary" disabled={loading}>
+          {loading ? 'Signing in…' : 'Sign in'}
+        </button>
+
+        <p className="login__footer">
+          No account? <a href="#signup">Sign up</a>
+        </p>
+        <p className="login__hint">Demo: demo@clowncode.dev / password123</p>
+      </form>
+    </main>
+  );
+}
