@@ -1,0 +1,229 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+// ---------- Spinner ----------
+.spinner {
+  @include flex(row, center, center, 10px);
+  color: $text-muted;
+  padding: 16px;
+
+  &__circle {
+    width: 18px;
+    height: 18px;
+    border: 2px solid $border;
+    border-top-color: $primary;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+// ---------- Alert ----------
+.alert {
+  @include flex(row, flex-start, center, 10px);
+  padding: 12px 14px;
+  border-radius: $radius;
+  font-size: 14px;
+
+  &--error {
+    background: $danger-bg;
+    color: $danger;
+    border: 1px solid rgba($danger, 0.35);
+  }
+
+  &__icon {
+    @include flex-center;
+    flex: 0 0 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: $danger;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  &__text {
+    flex: 1;
+  }
+
+  &__close {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+}
+
+// ---------- Toast ----------
+.toast {
+  @include flex(row, flex-start, center, 10px);
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 50;
+  max-width: calc(100vw - 32px);
+  padding: 12px 14px;
+  background: $surface;
+  border: 1px solid rgba($danger, 0.4);
+  border-left: 4px solid $danger;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  color: $text;
+  font-size: 14px;
+
+  &__text {
+    flex: 1;
+  }
+
+  &__action {
+    border: 0;
+    background: transparent;
+    color: $primary;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .alert__close {
+    color: $text-muted;
+  }
+}
+
+// ---------- Form field ----------
+.field {
+  @include flex-column(6px);
+
+  &__label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  &__control {
+    @include flex(row, flex-start, center);
+    position: relative;
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 12px;
+    background: $surface;
+    border: 1px solid $border;
+    border-radius: $radius;
+    color: $text;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+
+    &:focus {
+      border-color: $primary;
+      box-shadow: 0 0 0 3px rgba($primary, 0.15);
+    }
+  }
+
+  &__error {
+    color: $danger;
+    font-size: 12.5px;
+  }
+
+  &--error &__input {
+    border-color: $danger;
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba($danger, 0.15);
+    }
+  }
+}
+
+// ---------- Error / empty state ----------
+.error-state {
+  @include flex(column, center, center, 10px);
+  max-width: 420px;
+  margin: 24px auto;
+  padding: 32px 24px;
+  text-align: center;
+  @include card;
+
+  &__icon {
+    @include flex-center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: $danger-bg;
+    color: $danger;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  &--empty &__icon {
+    background: $primary-light;
+    color: $primary;
+  }
+
+  &__text {
+    color: $text-muted;
+    font-size: 14px;
+  }
+}
+
+// ---------- Result block ----------
+.result {
+  border-radius: $radius;
+  border: 1px solid;
+  overflow: hidden;
+
+  &--ok {
+    border-color: rgba($success, 0.4);
+    background: $success-bg;
+    color: $success;
+  }
+
+  &--fail {
+    border-color: rgba($danger, 0.4);
+    background: $danger-bg;
+    color: $danger;
+  }
+
+  &__head {
+    @include flex(row, space-between, center, 8px);
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+
+  &__tests {
+    list-style: none;
+    margin: 0;
+    padding: 4px 14px 12px;
+    @include flex-column(8px);
+    color: $text;
+    font-size: 13.5px;
+  }
+
+  &__test {
+    @include flex(row, flex-start, flex-start, 10px);
+  }
+
+  &__mark {
+    flex: 0 0 18px;
+    font-weight: 700;
+  }
+
+  &__test--ok &__mark { color: $success; }
+  &__test--fail &__mark { color: $danger; }
+
+  &__diff {
+    margin-top: 4px;
+    color: $text-muted;
+    font-size: 12.5px;
+
+    code {
+      padding: 1px 5px;
+      background: rgba(0, 0, 0, 0.05);
+      border-radius: 4px;
+    }
+  }
+}
