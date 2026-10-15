@@ -1,27 +1,50 @@
 import axios from 'axios';
+import { API_TIMEOUT, API_URL, MOCK_AUTH, MOCK_TASKS, USE_MOCK } from './config';
+import { clearToken, getToken } from './auth';
 import { mockGetTasks, mockLogin, makeError } from './mockData';
 import { mockGetProblem, mockSubmit } from './mockProblems';
 
-export const USE_MOCK = import.meta.env.VITE_USE_MOCK !== 'false';
+export { USE_MOCK, MOCK_AUTH, MOCK_TASKS, API_URL };
 
-const http = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000',
-});
+const http = axios.create({ baseURL: API_URL, timeout: API_TIMEOUT });
 
 http.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
+// Токен просрочен или недействителен: чистим его и возвращаем на экран входа.
+// Ошибку самого логина (неверный пароль) не трогаем.
+http.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isLogin = error.config?.url?.includes('/auth/login');
+    if (error.response?.status === 401 && !isLogin && getToken()) {
+      clearToken();
+      window.location.assign('/?expired=1');
+    }
+    return Promise.reject(error);
+  }
+);
+
 // Приводит ошибку axios к виду { kind, message }, которое понимают экраны
 function normalize(err, fallback) {
   if (err.kind) return err;
-  if (!err.response) return makeError('network', 'Cannot reach the server. Check your connection.');
+  if (err.code === 'ECONNABORTED') {
+    return makeError('network', `The server did not respond in ${API_TIMEOUT / 1000} s. Try again later.`);
+  }
+  if (!err.response) {
+    return makeError(
+      'network',
+      `Cannot reach the server at ${API_URL}. Check that it is running and that both machines are in the same VPN network.`
+    );
+  }
   const status = err.response.status;
   const detail = err.response.data?.detail;
-  if (status === 401) return makeError('auth', detail || 'Incorrect email or password');
-  if (status === 404) return makeError('notfound', detail || 'Not found');
+  if (status === 401) return makeError('auth', typeof detail === 'string' ? detail : 'Incorrect email or password');
+  if (status === 404) return makeError('notfound', typeof detail === 'string' ? detail : 'Not found');
+  if (status === 422) return makeError('validation', 'Some fields are filled in incorrectly');
   if (status === 501) return makeError('server', 'This feature is not available yet');
   return makeError('server', typeof detail === 'string' ? detail : fallback);
 }
@@ -35,25 +58,38 @@ async function call(request, fallback) {
 }
 
 export function login(email, password) {
-  if (USE_MOCK) return mockLogin(email, password);
+  if (MOCK_AUTH) return mockLogin(email, password);
   return call(
     async () => (await http.post('/auth/login', { email, password })).data,
     'Login failed'
   );
 }
 
+// Данные текущего пользователя по JWT (GET /auth/me)
+export async function getCurrentUser() {
+  if (MOCK_AUTH) return { username: 'demo', email: 'demo@clowncode.dev' };
+  return call(async () => (await http.get('/auth/me')).data, 'Failed to load the profile');
+}
+
+// Проверка доступности сервера (GET /), используется индикатором в шапке
+export async function checkHealth() {
+  if (MOCK_AUTH && MOCK_TASKS) return { mock: true };
+  await call(async () => (await http.get('/')).data, 'Server is not responding');
+  return { mock: false };
+}
+
 export function getTasks() {
-  if (USE_MOCK) return mockGetTasks();
+  if (MOCK_TASKS) return mockGetTasks();
   return call(async () => (await http.get('/tasks/')).data, 'Failed to load tasks');
 }
 
 export function getProblem(id) {
-  if (USE_MOCK) return mockGetProblem(id);
+  if (MOCK_TASKS) return mockGetProblem(id);
   return call(async () => (await http.get(`/tasks/${id}`)).data, 'Failed to load the problem');
 }
 
 export function submitSolution({ taskId, language, code }) {
-  if (USE_MOCK) return mockSubmit({ taskId, language, code });
+  if (MOCK_TASKS) return mockSubmit({ taskId, language, code });
   return call(
     async () => (await http.post('/submissions/', { task_id: taskId, language, code })).data,
     'Server error. Solution was not submitted'
