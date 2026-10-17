@@ -85,4 +85,29 @@
     font-size: 12px;
     font-weight: 700;
   }
+
+  &__status {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: $primary-light;
+    color: $primary;
+    white-space: nowrap;
+
+    &--online {
+      background: $success-bg;
+      color: $success;
+    }
+
+    &--offline {
+      background: $danger-bg;
+      color: $danger;
+    }
+
+    &--checking {
+      background: $warning-bg;
+      color: $warning;
+    }
+  }
 }

@@ -1,14 +1,20 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import { getToken } from './api/auth';
 import LoginPage from './pages/LoginPage';
 import CatalogPage from './pages/CatalogPage';
 import ProblemPage from './pages/ProblemPage';
+
+// Закрытые страницы доступны только с токеном, иначе - экран входа
+function RequireAuth({ children }) {
+  return getToken() ? children : <Navigate to="/" replace />;
+}
 
 export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LoginPage />} />
-      <Route path="/tasks" element={<CatalogPage />} />
-      <Route path="/tasks/:id" element={<ProblemPage />} />
+      <Route path="/tasks" element={<RequireAuth><CatalogPage /></RequireAuth>} />
+      <Route path="/tasks/:id" element={<RequireAuth><ProblemPage /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

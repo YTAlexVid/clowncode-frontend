@@ -52,7 +52,7 @@ ClownCode позволяет пользователям решать алгор�
 
 🔗 **[API Description](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/API_DESCRIPTION.md)**
 
-Базовый URL: `http://localhost:8000`
+Базовый URL задается переменной `VITE_API_URL` (по умолчанию `http://localhost:8000`).
 
 Основные эндпоинты:
 - `POST /auth/register` — регистрация
@@ -64,6 +64,37 @@ ClownCode позволяет пользователям решать алгор�
 
 ```bash
 npm install
+cp .env.example .env
+npm start        # http://localhost:3000
+```
+
+### Режимы работы клиента
+
+Режим выбирается в `.env`:
+
+| Настройка | Что происходит |
+|---|---|
+| `VITE_USE_MOCK=true` (по умолчанию) | Все данные из заглушек, backend не нужен. Демо-вход: `demo@clowncode.dev` / `password123`. |
+| `VITE_USE_MOCK=false` | Все запросы идут на реальный backend (`VITE_API_URL`). |
+| `VITE_MOCK_AUTH=false` + `VITE_MOCK_TASKS=true` | Вход и профиль через реальный backend (JWT), каталог задач и отправка решений на заглушках. Нужен, пока на backend `/tasks` и `/submissions` возвращают 501. |
+
+Что реализовано при работе с backend:
+- вход через `POST /auth/login`, JWT хранится в `localStorage` (или в `sessionStorage`, если снят флажок «Remember me») и отправляется в заголовке `Authorization: Bearer <token>`;
+- при ответе 401 на защищенный запрос токен удаляется, пользователь возвращается на экран входа с сообщением о завершении сессии;
+- страницы `/tasks` и `/tasks/:id` доступны только с токеном;
+- шапка показывает данные пользователя из `GET /auth/me` и индикатор доступности сервера (API online / API offline);
+- сетевые ошибки и таймауты (`VITE_API_TIMEOUT`, по умолчанию 8 с) показываются понятным сообщением, список задач и страница задачи предлагают повторить загрузку.
+
+### Клиент и сервер на разных машинах
+
+Пошаговая инструкция (VPN Tailscale, запуск сервера с `--host 0.0.0.0`, настройка `VITE_API_URL`, CORS, брандмауэр, проверка и список скриншотов для отчета): [docs/NETWORK.md](docs/NETWORK.md).
+
+Кратко:
+
+```bash
+# машина A (сервер)
+uvicorn main:app --host 0.0.0.0 --port 8000
+# машина B (клиент), в .env: VITE_USE_MOCK=false, VITE_MOCK_TASKS=true, VITE_API_URL=http://<VPN-адрес A>:8000
 npm start
 ```
 

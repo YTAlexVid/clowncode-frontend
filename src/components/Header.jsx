@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { clearToken } from '../api/auth';
+import { API_URL, checkHealth, getCurrentUser } from '../api/client';
 import './Header.scss';
 
 export function Logo({ large = false }) {
@@ -13,13 +16,48 @@ export function Logo({ large = false }) {
   );
 }
 
+// Индикатор связи с сервером: помогает видеть, что клиент работает с backend на другой машине
+function ServerStatus() {
+  const [state, setState] = useState('checking'); // checking | mock | online | offline
+
+  useEffect(() => {
+    let alive = true;
+    checkHealth()
+      .then((r) => alive && setState(r.mock ? 'mock' : 'online'))
+      .catch(() => alive && setState('offline'));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const labels = { checking: 'Checking…', mock: 'Mock mode', online: 'API online', offline: 'API offline' };
+  return (
+    <span className={`header__status header__status--${state}`} title={API_URL}>
+      {labels[state]}
+    </span>
+  );
+}
+
 export default function Header() {
   const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    let alive = true;
+    getCurrentUser()
+      .then((u) => alive && setUser(u))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const signOut = () => {
-    localStorage.removeItem('token');
+    clearToken();
     navigate('/');
   };
+
+  const initials = (user?.username || 'DC').slice(0, 2).toUpperCase();
 
   return (
     <header className="header">
@@ -27,10 +65,11 @@ export default function Header() {
         <Logo />
       </Link>
       <div className="header__actions">
+        <ServerStatus />
         <button type="button" className="header__signout" onClick={signOut}>
           Sign out
         </button>
-        <span className="header__avatar" title="demo@clowncode.dev">DC</span>
+        <span className="header__avatar" title={user?.email || ''}>{initials}</span>
       </div>
     </header>
   );

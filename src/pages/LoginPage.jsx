@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { login } from '../api/client';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { login, MOCK_AUTH } from '../api/client';
+import { saveToken } from '../api/auth';
 import Alert from '../components/Alert';
 import FormField from '../components/FormField';
 import { Logo } from '../components/Header';
@@ -17,9 +18,12 @@ function validate({ email, password }) {
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
-  const [apiError, setApiError] = useState('');
+  const [apiError, setApiError] = useState(
+    searchParams.get('expired') ? 'Your session has expired. Please sign in again.' : ''
+  );
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -39,7 +43,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const data = await login(form.email, form.password);
-      localStorage.setItem('token', data.access_token);
+      saveToken(data.access_token, remember);
       navigate('/tasks');
     } catch (err) {
       setApiError(err.message);
@@ -109,7 +113,7 @@ export default function LoginPage() {
         <p className="login__footer">
           No account? <a href="#signup">Sign up</a>
         </p>
-        <p className="login__hint">Demo: demo@clowncode.dev / password123</p>
+        {MOCK_AUTH && <p className="login__hint">Demo: demo@clowncode.dev / password123</p>}
       </form>
     </main>
   );
