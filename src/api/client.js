@@ -3,6 +3,7 @@ import { API_TIMEOUT, API_URL, MOCK_AUTH, MOCK_TASKS, USE_MOCK } from './config'
 import { clearToken, getToken } from './auth';
 import { mockGetTasks, mockLogin, makeError } from './mockData';
 import { mockGetProblem, mockSubmit } from './mockProblems';
+import { toCatalogItem, toProblem } from './tasks';
 
 export { USE_MOCK, MOCK_AUTH, MOCK_TASKS, API_URL };
 
@@ -80,12 +81,18 @@ export async function checkHealth() {
 
 export function getTasks() {
   if (MOCK_TASKS) return mockGetTasks();
-  return call(async () => (await http.get('/tasks/')).data, 'Failed to load tasks');
+  return call(
+    async () => (await http.get('/tasks/', { params: { limit: 200 } })).data.map(toCatalogItem),
+    'Failed to load tasks'
+  );
 }
 
 export function getProblem(id) {
   if (MOCK_TASKS) return mockGetProblem(id);
-  return call(async () => (await http.get(`/tasks/${id}`)).data, 'Failed to load the problem');
+  return call(
+    async () => toProblem((await http.get(`/tasks/${id}`)).data),
+    'Failed to load the problem'
+  );
 }
 
 export function submitSolution({ taskId, language, code }) {
