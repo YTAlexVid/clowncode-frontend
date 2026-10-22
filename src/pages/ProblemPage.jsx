@@ -110,23 +110,34 @@ export default function ProblemPage() {
             <h1>{problem.title}</h1>
             <DifficultyBadge level={problem.difficulty} />
           </div>
-          <p className="problem__topic">Topic: {problem.topic} · Acceptance {problem.acceptance}</p>
+          <p className="problem__topic">
+            Topic: {problem.topic}
+            {problem.acceptance && ` · Acceptance ${problem.acceptance}`}
+          </p>
           <p>{problem.intro}</p>
 
-          <h3>Examples</h3>
-          {problem.examples.map((ex, i) => (
-            <div className="problem__example" key={i}>
-              <div><b>Input:</b> <code>{ex.input}</code></div>
-              <div><b>Output:</b> <code>{ex.output}</code></div>
-            </div>
-          ))}
+          {problem.examples.length > 0 && (
+            <>
+              <h3>Examples</h3>
+              {problem.examples.map((ex, i) => (
+                <div className="problem__example" key={i}>
+                  <div><b>Input:</b> <code>{ex.input}</code></div>
+                  <div><b>Output:</b> <code>{ex.output}</code></div>
+                </div>
+              ))}
+            </>
+          )}
 
-          <h3>Constraints</h3>
-          <ul>
-            {problem.constraints.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
+          {problem.constraints.length > 0 && (
+            <>
+              <h3>Constraints</h3>
+              <ul>
+                {problem.constraints.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            </>
+          )}
         </section>
 
         <section className="problem__workspace">
