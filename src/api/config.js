@@ -7,7 +7,7 @@ const flag = (name, fallback) => {
 // Общий переключатель: true - всё на заглушках, backend не нужен
 export const USE_MOCK = flag('VITE_USE_MOCK', true);
 // Можно включать заглушки отдельно: авторизация через реальный сервер,
-// а каталог задач и отправка решений пока на заглушках (/tasks и /submissions на backend в разработке)
+// а каталог задач и отправка решений на заглушках (удобно, если на backend нет данных)
 export const MOCK_AUTH = flag('VITE_MOCK_AUTH', USE_MOCK);
 export const MOCK_TASKS = flag('VITE_MOCK_TASKS', USE_MOCK);
 
