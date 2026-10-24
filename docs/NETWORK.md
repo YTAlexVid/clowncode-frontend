@@ -46,9 +46,10 @@ cp .env.example .env
 
 ```
 VITE_USE_MOCK=false
-VITE_MOCK_TASKS=true                    # каталог и решения пока на заглушках (/tasks и /submissions на backend в разработке)
 VITE_API_URL=http://100.x.y.z:8000      # VPN-адрес машины A
 ```
+
+Каталог и решения берутся с backend. Перед первым запуском на машине A один раз загрузите задачи: `python scripts/seed_tasks.py`.
 
 ```bash
 npm start      # откроется http://localhost:3000
@@ -60,13 +61,15 @@ npm start      # откроется http://localhost:3000
 
 1. В шапке страницы индикатор **API online** (зеленый) показывает, что клиент достучался до сервера. Если сервер недоступен, индикатор красный **API offline**.
 2. Войти под созданным пользователем. В шапке аватар с первыми буквами username, при наведении виден email: данные пришли с сервера по JWT (`GET /auth/me`).
-3. На машине A в консоли uvicorn и в `log/log.txt` видны запросы с машины B: `POST /auth/login -> 200`, `GET /auth/me -> 200`. В логах адрес клиента указывается в записях uvicorn.
-4. Неверный пароль → сообщение «Incorrect email or password» (ответ 401 сервера). Остановить сервер → сообщение «Cannot reach the server at …».
+3. Открыть каталог, выбрать задачу, отправить решение: в логах машины A появятся `GET /tasks/ -> 200`, `GET /tasks/1 -> 200`, `POST /submissions/ -> 201`.
+4. На машине A в консоли uvicorn и в `log/log.txt` видны запросы с машины B: `POST /auth/login -> 200`, `GET /auth/me -> 200`. В логах адрес клиента указывается в записях uvicorn.
+5. Неверный пароль → сообщение «Incorrect email or password» (ответ 401 сервера). Остановить сервер → сообщение «Cannot reach the server at …».
 
 ## 5. Какие скриншоты приложить к отчету
 
 - Машина A: терминал с uvicorn (`Uvicorn running on http://0.0.0.0:8000`) и `tailscale status`/`tailscale ip`.
 - Машина B: страница входа и каталог с индикатором **API online**, терминал с `npm start`, `curl http://100.x.y.z:8000/` с ответом.
+- Машина B: страница задачи с результатом проверки (Accepted / Wrong Answer).
 - Фрагмент `log/log.txt` на машине A с запросами клиента.
 - Время договоренности о работе сервера (когда машина A включена и доступна) зафиксировать в чате команды.
 
