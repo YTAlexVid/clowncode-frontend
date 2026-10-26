@@ -4,6 +4,7 @@ import { clearToken, getToken } from './auth';
 import { mockGetTasks, mockLogin, makeError } from './mockData';
 import { mockGetProblem, mockSubmit } from './mockProblems';
 import { toCatalogItem, toProblem } from './tasks';
+import { toResult } from './submissions';
 
 export { USE_MOCK, MOCK_AUTH, MOCK_TASKS, API_URL };
 
@@ -98,7 +99,7 @@ export function getProblem(id) {
 export function submitSolution({ taskId, language, code }) {
   if (MOCK_TASKS) return mockSubmit({ taskId, language, code });
   return call(
-    async () => (await http.post('/submissions/', { task_id: taskId, language, code })).data,
+    async () => toResult((await http.post('/submissions/', { task_id: taskId, language, code })).data),
     'Server error. Solution was not submitted'
   );
 }
