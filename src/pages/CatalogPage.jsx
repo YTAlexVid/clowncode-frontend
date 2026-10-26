@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getTasks } from '../api/client';
 import { TOPICS } from '../api/mockData';
@@ -32,6 +32,14 @@ export default function CatalogPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // темы берем из загруженных задач; известные идут в привычном порядке, остальные по алфавиту
+  const topics = useMemo(() => {
+    const present = [...new Set(tasks.map((t) => t.topic).filter(Boolean))];
+    const known = TOPICS.filter((t) => present.includes(t));
+    const other = present.filter((t) => !TOPICS.includes(t)).sort();
+    return [...known, ...other];
+  }, [tasks]);
 
   const filtered = tasks.filter(
     (t) => (!difficulty || t.difficulty === difficulty) && (!topic || t.topic === topic)
@@ -78,7 +86,7 @@ export default function CatalogPage() {
           </div>
           <div className="catalog__group">
             <span>Topic</span>
-            {TOPICS.map((t) => (
+            {topics.map((t) => (
               <button
                 key={t}
                 type="button"

@@ -9,28 +9,29 @@ export const LANGUAGES = [
   { id: 'cpp', label: 'C++' },
 ];
 
+// Шаблон решения одинаковый для всех задач: функция solution и маркер TODO,
+// пока маркер на месте, решение считается неверным (и в заглушке, и на backend)
 export const STARTER_CODE = {
-  python: `class Solution:
-    def twoSum(self, nums, target):
-        # TODO: write your solution here
-        pass
+  python: `def solution(*args):
+    # TODO: write your solution here
+    pass
 `,
-  javascript: `function twoSum(nums, target) {
+  javascript: `function solution(...args) {
   // TODO: write your solution here
 }
 `,
   java: `class Solution {
-    public int[] twoSum(int[] nums, int target) {
+    public Object solution(Object... args) {
         // TODO: write your solution here
-        return new int[0];
+        return null;
     }
 }
 `,
   cpp: `class Solution {
 public:
-    vector<int> twoSum(vector<int>& nums, int target) {
+    int solution() {
         // TODO: write your solution here
-        return {};
+        return 0;
     }
 };
 `,
