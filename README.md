@@ -57,8 +57,8 @@ ClownCode позволяет пользователям решать алгор�
 Основные эндпоинты:
 - `POST /auth/register` — регистрация
 - `POST /auth/login` — вход, возвращает JWT-токен
-- `GET /tasks/` — список задач
-- `POST /submissions/` — отправить решение
+- `GET /tasks/` — список задач (каталог), `GET /tasks/{id}` — задача по id
+- `POST /submissions/` — отправить решение, возвращает результат проверки
 
 ## Запуск
 
@@ -76,14 +76,20 @@ npm start        # http://localhost:3000
 |---|---|
 | `VITE_USE_MOCK=true` (по умолчанию) | Все данные из заглушек, backend не нужен. Демо-вход: `demo@clowncode.dev` / `password123`. |
 | `VITE_USE_MOCK=false` | Все запросы идут на реальный backend (`VITE_API_URL`). |
-| `VITE_MOCK_AUTH=false` + `VITE_MOCK_TASKS=true` | Вход и профиль через реальный backend (JWT), каталог задач и отправка решений на заглушках. Нужен, пока на backend `/tasks` и `/submissions` возвращают 501. |
+| `VITE_MOCK_AUTH=false` + `VITE_MOCK_TASKS=true` | Вход и профиль через реальный backend (JWT), каталог задач и отправка решений на заглушках. Нужен, если на backend не загружены задачи (`python scripts/seed_tasks.py`). |
 
 Что реализовано при работе с backend:
 - вход через `POST /auth/login`, JWT хранится в `localStorage` (или в `sessionStorage`, если снят флажок «Remember me») и отправляется в заголовке `Authorization: Bearer <token>`;
 - при ответе 401 на защищенный запрос токен удаляется, пользователь возвращается на экран входа с сообщением о завершении сессии;
 - страницы `/tasks` и `/tasks/:id` доступны только с токеном;
 - шапка показывает данные пользователя из `GET /auth/me` и индикатор доступности сервера (API online / API offline);
+- каталог (`GET /tasks/`) и страница задачи (`GET /tasks/{id}`) берут данные с backend: фильтры по сложности и теме, пагинация, темы строятся из загруженных задач; у задач с backend нет примеров и ограничений, поэтому эти разделы скрываются;
+- отправка решения (`POST /submissions/`) показывает результат проверки: Accepted или Wrong Answer со списком тестов. Проверка на backend пока учебная заглушка (код не запускается), решение с маркером `TODO` из шаблона считается неверным;
 - сетевые ошибки и таймауты (`VITE_API_TIMEOUT`, по умолчанию 8 с) показываются понятным сообщением, список задач и страница задачи предлагают повторить загрузку.
+
+### Сквозное тестирование
+
+Сценарии проверки клиент-сервер и баг-лист: [docs/E2E_TESTING.md](docs/E2E_TESTING.md).
 
 ### Клиент и сервер на разных машинах
 
@@ -94,7 +100,8 @@ npm start        # http://localhost:3000
 ```bash
 # машина A (сервер)
 uvicorn main:app --host 0.0.0.0 --port 8000
-# машина B (клиент), в .env: VITE_USE_MOCK=false, VITE_MOCK_TASKS=true, VITE_API_URL=http://<VPN-адрес A>:8000
+# (один раз) загрузить задачи: python scripts/seed_tasks.py
+# машина B (клиент), в .env: VITE_USE_MOCK=false, VITE_API_URL=http://<VPN-адрес A>:8000
 npm start
 ```
 
