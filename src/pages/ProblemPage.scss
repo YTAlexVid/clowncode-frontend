@@ -57,6 +57,11 @@
     font-size: 13px;
   }
 
+  &__intro,
+  &__explanation {
+    white-space: pre-line;
+  }
+
   &__example {
     @include flex-column(4px);
     padding: 10px 12px;

@@ -1,5 +1,5 @@
 // Приведение ответов backend (/tasks) к виду, который ждут экраны.
-// Backend отдает { id, title, description, difficulty, topic, created_by }.
+// Backend отдает { id, title, description, difficulty, topic, examples, constraints, starter_code, created_by }.
 
 export function toCatalogItem(task) {
   return {
@@ -14,8 +14,9 @@ export function toProblem(task) {
   return {
     ...toCatalogItem(task),
     intro: task.description,
-    // примеры и ограничения backend пока не хранит: экран скрывает пустые разделы
-    examples: [],
-    constraints: [],
+    examples: task.examples || [],
+    constraints: task.constraints || [],
+    // шаблон решения по языкам (python, javascript, java, cpp) под конкретную задачу
+    starterCode: task.starter_code || {},
   };
 }

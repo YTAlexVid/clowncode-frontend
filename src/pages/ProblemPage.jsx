@@ -12,6 +12,10 @@ import Spinner from '../components/Spinner';
 import Toast from '../components/Toast';
 import './ProblemPage.scss';
 
+// Шаблон под выбранный язык: из задачи, а если его нет (заглушки) - общий
+const starterFor = (problem, language) =>
+  problem?.starterCode?.[language] ?? STARTER_CODE[language];
+
 export default function ProblemPage() {
   const { id } = useParams();
   const [problem, setProblem] = useState(null);
@@ -37,10 +41,17 @@ export default function ProblemPage() {
     loadProblem();
   }, [loadProblem]);
 
+  // когда задача загружена, подставляем ее шаблон в редактор
+  useEffect(() => {
+    if (problem) setCode(starterFor(problem, language));
+    // язык меняется отдельно (changeLanguage), здесь важна только смена задачи
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [problem]);
+
   const changeLanguage = (e) => {
     const next = e.target.value;
     setLanguage(next);
-    setCode(STARTER_CODE[next]);
+    setCode(starterFor(problem, next));
     setResult(null);
     setPhase('idle');
     setFormError('');
@@ -114,7 +125,7 @@ export default function ProblemPage() {
             Topic: {problem.topic}
             {problem.acceptance && ` · Acceptance ${problem.acceptance}`}
           </p>
-          <p>{problem.intro}</p>
+          <p className="problem__intro">{problem.intro}</p>
 
           {problem.examples.length > 0 && (
             <>
@@ -123,6 +134,9 @@ export default function ProblemPage() {
                 <div className="problem__example" key={i}>
                   <div><b>Input:</b> <code>{ex.input}</code></div>
                   <div><b>Output:</b> <code>{ex.output}</code></div>
+                  {ex.explanation && (
+                    <div className="problem__explanation"><b>Explanation:</b> {ex.explanation}</div>
+                  )}
                 </div>
               ))}
             </>
