@@ -3,6 +3,7 @@ import { getToken } from './api/auth';
 import LoginPage from './pages/LoginPage';
 import CatalogPage from './pages/CatalogPage';
 import ProblemPage from './pages/ProblemPage';
+import ChatPage from './pages/ChatPage';
 
 // Закрытые страницы доступны только с токеном, иначе - экран входа
 function RequireAuth({ children }) {
@@ -15,6 +16,7 @@ export default function App() {
       <Route path="/" element={<LoginPage />} />
       <Route path="/tasks" element={<RequireAuth><CatalogPage /></RequireAuth>} />
       <Route path="/tasks/:id" element={<RequireAuth><ProblemPage /></RequireAuth>} />
+      <Route path="/chat" element={<RequireAuth><ChatPage /></RequireAuth>} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

@@ -1,0 +1,6 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.chat {
+  @include flex-column(20px);
+}
