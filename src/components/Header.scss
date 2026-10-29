@@ -64,6 +64,16 @@
     @include flex(row, flex-end, center, 12px);
   }
 
+  &__link {
+    color: $text-muted;
+    font-weight: 600;
+
+    &:hover {
+      color: $primary;
+      text-decoration: none;
+    }
+  }
+
   &__signout {
     border: 0;
     background: transparent;
