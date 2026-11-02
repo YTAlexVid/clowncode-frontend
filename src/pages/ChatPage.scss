@@ -1,0 +1,86 @@
+@use '../styles/variables' as *;
+@use '../styles/mixins' as *;
+
+.chat {
+  @include flex-column(20px);
+
+  &__head {
+    h1 {
+      font-size: 24px;
+    }
+
+    p {
+      margin-top: 4px;
+      color: $text-muted;
+      font-size: 14px;
+    }
+  }
+
+  &__layout {
+    @include flex(column, flex-start, stretch, 16px);
+
+    @include from-desktop {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  &__panel {
+    @include flex-column;
+    @include card;
+    flex: 1;
+    min-height: 420px;
+    overflow: hidden;
+  }
+
+  &__messages {
+    @include flex-column(10px);
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  &__empty {
+    margin: auto;
+    color: $text-muted;
+    font-size: 14px;
+  }
+
+  &__form {
+    @include flex(row, flex-start, stretch, 10px);
+    padding: 12px;
+    border-top: 1px solid $border;
+  }
+
+  &__input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $surface;
+    color: $text;
+
+    &:focus {
+      outline: 2px solid $primary-light;
+      border-color: $primary;
+    }
+
+    &:disabled {
+      background: $bg;
+    }
+  }
+
+  &__online {
+    @include flex-column(10px);
+    @include card;
+    padding: 16px;
+
+    @include from-desktop {
+      width: 240px;
+    }
+
+    h2 {
+      font-size: 15px;
+    }
+  }
+}

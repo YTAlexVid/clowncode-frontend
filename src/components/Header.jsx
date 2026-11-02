@@ -65,6 +65,9 @@ export default function Header() {
         <Logo />
       </Link>
       <div className="header__actions">
+        <Link to="/chat" className="header__link">
+          Chat
+        </Link>
         <ServerStatus />
         <button type="button" className="header__signout" onClick={signOut}>
           Sign out
