@@ -1,9 +1,39 @@
+import { useEffect, useRef, useState } from 'react';
+import { getCurrentUser } from '../api/client';
 import Header from '../components/Header';
+import MessageInput from '../components/chat/MessageInput';
+import MessageList from '../components/chat/MessageList';
 import './ChatPage.scss';
 
-// Каркас страницы группового чата. Подключение к WebSocket добавляется в FE-007.8,
-// отправка и получение сообщений - в FE-007.9.
+// Страница группового чата. Пока сообщения хранятся только в состоянии страницы:
+// WebSocket подключается в FE-007.8, отправка и получение через сервер - в FE-007.9.
 export default function ChatPage() {
+  const [me, setMe] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const nextId = useRef(1);
+
+  useEffect(() => {
+    let alive = true;
+    getCurrentUser()
+      .then((user) => alive && setMe(user))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const isOwn = (message) => message.username === me?.username;
+
+  const handleSend = (text) => {
+    const message = {
+      id: nextId.current++,
+      username: me?.username || 'me',
+      text,
+      created_at: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev, message]);
+  };
+
   return (
     <>
       <Header />
@@ -16,20 +46,9 @@ export default function ChatPage() {
         <div className="chat__layout">
           <section className="chat__panel">
             <div className="chat__messages" aria-live="polite">
-              <p className="chat__empty">No messages yet</p>
+              <MessageList messages={messages} isOwn={isOwn} />
             </div>
-            <form className="chat__form" onSubmit={(e) => e.preventDefault()}>
-              <input
-                className="chat__input"
-                type="text"
-                placeholder="Введите ваше сообщение..."
-                maxLength={1000}
-                disabled
-              />
-              <button type="submit" className="btn btn--primary" disabled>
-                Send
-              </button>
-            </form>
+            <MessageInput onSend={handleSend} />
           </section>
 
           <aside className="chat__online">
