@@ -16,6 +16,19 @@
     }
   }
 
+  &__status {
+    padding: 8px 14px;
+    background: $warning-bg;
+    border-radius: $radius;
+    color: $warning;
+    font-size: 14px;
+
+    &--connecting {
+      background: $primary-light;
+      color: $primary;
+    }
+  }
+
   &__layout {
     @include flex(column, flex-start, stretch, 16px);
 

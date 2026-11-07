@@ -103,3 +103,13 @@ export function submitSolution({ taskId, language, code }) {
     'Server error. Solution was not submitted'
   );
 }
+
+// История группового чата (GET /chat/messages): последние сообщения от старых к новым.
+// Новые сообщения приходят по WebSocket (см. hooks/useChatSocket.js). В режиме заглушек истории нет.
+export function getChatHistory({ limit = 50, beforeId } = {}) {
+  if (MOCK_AUTH) return Promise.resolve([]);
+  return call(
+    async () => (await http.get('/chat/messages', { params: { limit, before_id: beforeId } })).data,
+    'Failed to load the chat history'
+  );
+}
