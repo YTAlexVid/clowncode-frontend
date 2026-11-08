@@ -41,9 +41,26 @@
   &__panel {
     @include flex-column;
     @include card;
+    position: relative;
     flex: 1;
+    height: 62vh;
     min-height: 420px;
     overflow: hidden;
+  }
+
+  &__new {
+    position: absolute;
+    right: 16px;
+    bottom: 72px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: $primary;
+    box-shadow: $shadow;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
   }
 
   &__messages {

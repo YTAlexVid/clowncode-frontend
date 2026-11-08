@@ -31,7 +31,10 @@ export default function ChatPage() {
   const [messages, setMessages] = useState([]);
   const [online, setOnline] = useState([]);
   const [error, setError] = useState('');
+  const [unread, setUnread] = useState(false);
   const systemId = useRef(1);
+  const listRef = useRef(null);
+  const stickToBottom = useRef(true);
 
   const addSystem = useCallback((text) => {
     setMessages((prev) => [...prev, { id: `system-${systemId.current++}`, type: 'system', text }]);
@@ -94,6 +97,33 @@ export default function ChatPage() {
 
   const isOwn = (message) => message.username === me?.username;
 
+  // Автоскролл: если пользователь внизу ленты или сам написал сообщение, лента прокручивается к новому.
+  // Если он читает старые сообщения, лента остается на месте и показывается кнопка «New messages».
+  useEffect(() => {
+    const list = listRef.current;
+    const last = messages[messages.length - 1];
+    if (!list || !last) return;
+    if (stickToBottom.current || (last.type !== 'system' && isOwn(last))) {
+      list.scrollTop = list.scrollHeight;
+      setUnread(false);
+    } else if (last.type !== 'system') {
+      setUnread(true);
+    }
+  }, [messages]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleScroll = () => {
+    const list = listRef.current;
+    stickToBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+    if (stickToBottom.current) setUnread(false);
+  };
+
+  const scrollToBottom = () => {
+    const list = listRef.current;
+    list.scrollTop = list.scrollHeight;
+    stickToBottom.current = true;
+    setUnread(false);
+  };
+
   const handleSend = (text) => {
     setError('');
     if (!send(text)) setError('Not connected to the chat. The message was not sent.');
@@ -118,9 +148,14 @@ export default function ChatPage() {
 
         <div className="chat__layout">
           <section className="chat__panel">
-            <div className="chat__messages" aria-live="polite">
+            <div className="chat__messages" aria-live="polite" ref={listRef} onScroll={handleScroll}>
               <MessageList messages={messages} isOwn={isOwn} />
             </div>
+            {unread && (
+              <button type="button" className="chat__new" onClick={scrollToBottom}>
+                New messages ↓
+              </button>
+            )}
             <MessageInput onSend={handleSend} disabled={status !== 'open'} />
           </section>
 
