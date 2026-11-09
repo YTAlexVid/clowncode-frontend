@@ -73,10 +73,10 @@ export async function getCurrentUser() {
   return call(async () => (await http.get('/auth/me')).data, 'Failed to load the profile');
 }
 
-// Проверка доступности сервера (GET /), используется индикатором в шапке
+// Проверка доступности сервера (GET /health: сервер и база данных), используется индикатором в шапке
 export async function checkHealth() {
   if (MOCK_AUTH && MOCK_TASKS) return { mock: true };
-  await call(async () => (await http.get('/')).data, 'Server is not responding');
+  await call(async () => (await http.get('/health')).data, 'Server is not responding');
   return { mock: false };
 }
 
