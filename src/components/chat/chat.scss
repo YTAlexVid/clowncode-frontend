@@ -81,3 +81,66 @@
   color: $text-muted;
   font-size: 11px;
 }
+
+.system-message {
+  @include flex-center;
+
+  span {
+    padding: 4px 12px;
+    background: $primary-light;
+    border-radius: 999px;
+    color: $text-muted;
+    font-size: 12px;
+  }
+}
+
+.online {
+  &__count {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 8px;
+    background: $success-bg;
+    border-radius: 999px;
+    color: $success;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__list {
+    @include flex-column(8px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    @include flex(row, flex-start, center, 10px);
+    font-size: 14px;
+
+    small {
+      color: $text-muted;
+    }
+  }
+
+  &__avatar {
+    position: relative;
+    display: inline-flex;
+  }
+
+  &__dot {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    width: 10px;
+    height: 10px;
+    background: $success;
+    border: 2px solid $surface;
+    border-radius: 50%;
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

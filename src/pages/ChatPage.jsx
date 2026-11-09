@@ -3,19 +3,26 @@ import { getCurrentUser } from '../api/client';
 import Header from '../components/Header';
 import MessageInput from '../components/chat/MessageInput';
 import MessageList from '../components/chat/MessageList';
+import OnlineList from '../components/chat/OnlineList';
 import './ChatPage.scss';
 
-// Страница группового чата. Пока сообщения хранятся только в состоянии страницы:
+// Страница группового чата. Пока сообщения и список online хранятся только в состоянии страницы:
 // WebSocket подключается в FE-007.8, отправка и получение через сервер - в FE-007.9.
 export default function ChatPage() {
   const [me, setMe] = useState(null);
   const [messages, setMessages] = useState([]);
+  const [online, setOnline] = useState([]);
   const nextId = useRef(1);
 
   useEffect(() => {
     let alive = true;
     getCurrentUser()
-      .then((user) => alive && setMe(user))
+      .then((user) => {
+        if (!alive) return;
+        setMe(user);
+        setOnline([{ user_id: user.id, username: user.username }]);
+        setMessages([{ id: `system-${nextId.current++}`, type: 'system', text: 'You joined the chat' }]);
+      })
       .catch(() => {});
     return () => {
       alive = false;
@@ -52,8 +59,7 @@ export default function ChatPage() {
           </section>
 
           <aside className="chat__online">
-            <h2>Online</h2>
-            <p className="chat__empty">Нет данных</p>
+            <OnlineList users={online} currentUsername={me?.username} />
           </aside>
         </div>
       </main>
