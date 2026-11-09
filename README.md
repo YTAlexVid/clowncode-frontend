@@ -1,112 +1,75 @@
-# ClownCode — Frontend
+# ClownCode — клиентская часть
 
-Фронтенд веб-платформы для практики алгоритмического программирования **ClownCode** — русскоязычного аналога LeetCode.
+[![CI](https://github.com/YTAlexVid/clowncode-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/YTAlexVid/clowncode-frontend/actions/workflows/ci.yml)
 
-## Описание проекта
+Клиентская часть ИС «ClownCode» — веб-платформы для практики алгоритмического программирования: каталог задач, редактор кода в браузере, отправка решений, профиль и групповой чат.
 
-ClownCode позволяет пользователям решать алгоритмические задачи прямо в браузере. Фронтенд реализует интерфейс с каталогом задач, встроенным редактором кода и личным профилем пользователя.
+**Стек:** React 18.3, Vite 5.4, React Router 6, Axios, Monaco Editor — обоснование в [ADR-0001](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/adr/ADR-0001-technology-stack.md).
 
-## Стек технологий
+## Быстрый старт
 
-| Технология | Версия | Назначение |
-|---|---|---|
-| React | 18 | UI-фреймворк |
-| Monaco Editor | latest | Редактор кода |
-| React Router | 6 | Маршрутизация |
-| Axios | latest | HTTP-запросы к API |
-| Figma | — | Дизайн и прототипы |
+Всю систему (клиент, сервер, база данных) поднимает Docker Compose из репозитория backend. Нужен только Docker. Репозитории клонируются рядом под именами `backend` и `frontend`:
 
-## Прототипы страниц
+```bash
+mkdir clowncode && cd clowncode
+git clone https://github.com/YTAlexVid/clowncode-backend.git backend
+git clone https://github.com/YTAlexVid/clowncode-frontend.git frontend
+cd backend/deploy
+cp .env.example .env          # один раз; задайте DB_PASSWORD и SECRET_KEY
+docker compose up --build
+```
 
-Дизайн всех экранов в Figma (3 экрана × 3 устройства):
+**Проверка:** откройте http://localhost:8080 — должна показаться форма входа ClownCode, в шапке после входа — индикатор «API online». Подробности и типичные проблемы — [`docs/deployment.md`](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/deployment.md) в репозитории backend.
 
-🔗 **[Открыть прототипы в Figma](https://www.figma.com/design/ORNn7eyzK8AFbe0kfEngcc/Untitled?node-id=0-1&t=tCqUteqcWZIpRDB2-1)**
+## Структура репозитория
 
-| Экран | Mobile 375×812 | Tablet 768×1024 | Desktop 1440×900 |
-|---|---|---|---|
-| Авторизация | ✅ | ✅ | ✅ |
-| Каталог задач | ✅ | ✅ | ✅ |
-| Страница задачи | ✅ | ✅ | ✅ |
+| Папка | Содержимое |
+| --- | --- |
+| `src/` | Исходный код: страницы, компоненты, работа с API (`src/api`) |
+| `docs/` | Документация, относящаяся только к клиенту: сквозное тестирование |
+| `.github/` | Шаблоны pull request и задачи, CI |
+| `Dockerfile`, `nginx.conf` | Образ клиента: сборка Vite и раздача nginx с прокси `/api` на сервер |
 
-## Структура страниц
+Документация всего проекта (оглавление, ADR, C4, контракт API) — в [репозитории backend](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/README.md).
 
-### Экран 1 — Авторизация / Регистрация
-- Логотип по центру
-- Поля Email и Пароль
-- Кнопка «Войти»
-- Ссылка «Нет аккаунта? Зарегистрироваться»
+## Разработка
 
-### Экран 2 — Каталог задач
-- Шапка с логотипом и кнопкой профиля
-- Фильтры по сложности: Easy / Medium / Hard
-- Список задач с пагинацией
-
-### Экран 3 — Страница задачи
-- Левая панель: условие задачи, примеры, ограничения
-- Правая панель: Monaco Editor (Python / JS / Java / C++)
-- Кнопка «Отправить», блок результата
-
-## Описание API сервера
-
-Документация по взаимодействию с backend API:
-
-🔗 **[API Description](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/API_DESCRIPTION.md)**
-
-Базовый URL задается переменной `VITE_API_URL` (по умолчанию `http://localhost:8000`).
-
-Основные эндпоинты:
-- `POST /auth/register` — регистрация
-- `POST /auth/login` — вход, возвращает JWT-токен
-- `GET /tasks/` — список задач (каталог), `GET /tasks/{id}` — задача по id
-- `POST /submissions/` — отправить решение, возвращает результат проверки
-
-## Запуск
+Запуск без Docker (dev-сервер Vite на http://localhost:3000):
 
 ```bash
 npm install
 cp .env.example .env
-npm start        # http://localhost:3000
-```
-
-### Режимы работы клиента
-
-Режим выбирается в `.env`:
-
-| Настройка | Что происходит |
-|---|---|
-| `VITE_USE_MOCK=true` (по умолчанию) | Все данные из заглушек, backend не нужен. Демо-вход: `demo@clowncode.dev` / `password123`. |
-| `VITE_USE_MOCK=false` | Все запросы идут на реальный backend (`VITE_API_URL`). |
-| `VITE_MOCK_AUTH=false` + `VITE_MOCK_TASKS=true` | Вход и профиль через реальный backend (JWT), каталог задач и отправка решений на заглушках. Нужен, если на backend не загружены задачи (`python scripts/seed_tasks.py`). |
-
-Что реализовано при работе с backend:
-- вход через `POST /auth/login`, JWT хранится в `localStorage` (или в `sessionStorage`, если снят флажок «Remember me») и отправляется в заголовке `Authorization: Bearer <token>`;
-- при ответе 401 на защищенный запрос токен удаляется, пользователь возвращается на экран входа с сообщением о завершении сессии;
-- страницы `/tasks` и `/tasks/:id` доступны только с токеном;
-- шапка показывает данные пользователя из `GET /auth/me` и индикатор доступности сервера (API online / API offline);
-- каталог (`GET /tasks/`) и страница задачи (`GET /tasks/{id}`) берут данные с backend: фильтры по сложности и теме, пагинация, темы строятся из загруженных задач; страница задачи показывает условие, примеры с пояснениями и ограничения, а редактор получает шаблон решения под выбранный язык и конкретную задачу (поля `examples`, `constraints`, `starter_code` с backend);
-- отправка решения (`POST /submissions/`) показывает результат проверки: Accepted или Wrong Answer со списком тестов. Проверка на backend пока учебная заглушка (код не запускается), решение с маркером `TODO` из шаблона считается неверным;
-- сетевые ошибки и таймауты (`VITE_API_TIMEOUT`, по умолчанию 8 с) показываются понятным сообщением, список задач и страница задачи предлагают повторить загрузку.
-
-### Сквозное тестирование
-
-Сценарии проверки клиент-сервер и баг-лист: [docs/E2E_TESTING.md](docs/E2E_TESTING.md).
-
-### Клиент и сервер на разных машинах
-
-Пошаговая инструкция (VPN Tailscale, запуск сервера с `--host 0.0.0.0`, настройка `VITE_API_URL`, CORS, брандмауэр, проверка и список скриншотов для отчета): [docs/NETWORK.md](docs/NETWORK.md).
-
-Кратко:
-
-```bash
-# машина A (сервер)
-uvicorn main:app --host 0.0.0.0 --port 8000
-# (один раз) загрузить задачи: python scripts/seed_tasks.py
-# машина B (клиент), в .env: VITE_USE_MOCK=false, VITE_API_URL=http://<VPN-адрес A>:8000
 npm start
 ```
 
-## Ссылки
+В `.env` выбирается режим работы:
 
-- Репозиторий frontend: https://github.com/YTAlexVid/clowncode-frontend
-- Репозиторий backend: https://github.com/YTAlexVid/clowncode-backend
-- Jira: https://clowncodeproject.atlassian.net
+| Настройка | Что происходит |
+| --- | --- |
+| `VITE_USE_MOCK=true` (по умолчанию) | Все данные из заглушек, backend не нужен. Демо-вход: `demo@clowncode.dev` / `password123` |
+| `VITE_USE_MOCK=false` | Запросы идут на реальный backend по адресу `VITE_API_URL` (по умолчанию `http://localhost:8000`) |
+| `VITE_MOCK_AUTH=false` + `VITE_MOCK_TASKS=true` | Вход через реальный backend, каталог и решения на заглушках |
+
+Другие переменные: `VITE_API_TIMEOUT` — тайм-аут запросов, мс (по умолчанию 8000). В Docker-образе адрес API — относительный `/api`, поэтому клиент работает на любом хосте без настройки.
+
+Сборка и проверка: `npm run build` (результат в `dist/`), `npm run preview`.
+
+Клиент и сервер на разных компьютерах по VPN — [раздел 8 в deployment.md](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/deployment.md#8-клиент-и-сервер-на-разных-машинах-по-vpn).
+
+## Документация
+
+- [Правила работы с репозиторием](CONTRIBUTING.md)
+- [Сквозное тестирование клиент — сервер](docs/e2e-testing.md), [тестирование чата](docs/e2e-chat.md)
+- [Контракт API](https://github.com/YTAlexVid/clowncode-backend/blob/main/api/openapi.yaml) и [описание эндпоинтов](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/api-description.md)
+- Прототипы экранов в Figma: [открыть](https://www.figma.com/design/ORNn7eyzK8AFbe0kfEngcc/Untitled?node-id=0-1&t=tCqUteqcWZIpRDB2-1)
+
+## Команда
+
+| Участник | Роль |
+| --- | --- |
+| Сахарчук Александр | Team lead, Scrum master |
+| Большакова Анна | Разработчик |
+| Константинова Елизавета | Разработчик |
+| Абрамчик Артём | Разработчик |
+
+Курсовой проект по дисциплине «Технологии программирования», БГУ, ФПМИ. Репозиторий сервера: https://github.com/YTAlexVid/clowncode-backend. Доска: https://clowncodeproject.atlassian.net.
