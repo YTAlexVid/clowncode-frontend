@@ -1,0 +1,83 @@
+@use '../../styles/variables' as *;
+@use '../../styles/mixins' as *;
+
+.avatar {
+  @include flex-center;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  user-select: none;
+}
+
+.bubble {
+  @include flex(row, flex-start, flex-end, 8px);
+  max-width: 85%;
+
+  @include from-tablet {
+    max-width: 70%;
+  }
+
+  &--own {
+    flex-direction: row-reverse;
+    align-self: flex-end;
+  }
+
+  &__body {
+    @include flex-column(2px);
+    padding: 8px 12px;
+    background: $bg;
+    border: 1px solid $border;
+    border-radius: $radius $radius $radius 4px;
+    min-width: 0;
+  }
+
+  &--own &__body {
+    background: $primary;
+    border-color: $primary;
+    border-radius: $radius $radius 4px $radius;
+    color: #fff;
+  }
+
+  &__author {
+    color: $primary;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__text {
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  &__time {
+    align-self: flex-end;
+    color: $text-muted;
+    font-size: 11px;
+  }
+
+  &--own &__time {
+    color: rgba(#fff, 0.75);
+  }
+}
+
+.chat__field {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.chat__field .chat__input {
+  flex: 1;
+}
+
+.chat__counter {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $text-muted;
+  font-size: 11px;
+}
