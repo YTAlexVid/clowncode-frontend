@@ -5,6 +5,7 @@ import { mockGetTasks, mockLogin, makeError } from './mockData';
 import { mockGetProblem, mockSubmit } from './mockProblems';
 import { toCatalogItem, toProblem } from './tasks';
 import { toResult } from './submissions';
+import { log } from '../logger';
 
 export { USE_MOCK, MOCK_AUTH, MOCK_TASKS, API_URL };
 
@@ -55,6 +56,7 @@ async function call(request, fallback) {
   try {
     return await request();
   } catch (err) {
+    log('warning', `API request failed (${err.response?.status || 'network error'})`);
     throw normalize(err, fallback);
   }
 }
