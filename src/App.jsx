@@ -7,6 +7,7 @@ import ChatPage from './pages/ChatPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import ProfilePage from './pages/ProfilePage';
 import SubmissionsPage from './pages/SubmissionsPage';
+import PrivateChatPage from './pages/PrivateChatPage';
 
 // Закрытые страницы доступны только с токеном, иначе - экран входа
 function RequireAuth({ children }) {
@@ -20,6 +21,7 @@ export default function App() {
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
       <Route path="/submissions" element={<RequireAuth><SubmissionsPage /></RequireAuth>} />
+      <Route path="/messages" element={<RequireAuth><PrivateChatPage /></RequireAuth>} />
       <Route path="/tasks" element={<RequireAuth><CatalogPage /></RequireAuth>} />
       <Route path="/tasks/:id" element={<RequireAuth><ProblemPage /></RequireAuth>} />
       <Route path="/chat" element={<RequireAuth><ChatPage /></RequireAuth>} />

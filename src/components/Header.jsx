@@ -71,6 +71,7 @@ export default function Header() {
         <Link to="/chat" className="header__link">
           Chat
         </Link>
+        <Link to="/messages" className="header__link">Messages</Link>
         <ServerStatus />
         <button type="button" className="header__signout" onClick={signOut}>
           Sign out
