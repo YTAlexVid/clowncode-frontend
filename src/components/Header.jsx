@@ -65,6 +65,8 @@ export default function Header() {
         <Logo />
       </Link>
       <div className="header__actions">
+        {user && user.email_verified === false && <Link to="/profile" className="header__link">Verify email</Link>}
+        <Link to="/profile" className="header__link">Profile</Link>
         {getRole() === 'admin' && <span className="header__link">Admin</span>}
         <Link to="/chat" className="header__link">
           Chat
