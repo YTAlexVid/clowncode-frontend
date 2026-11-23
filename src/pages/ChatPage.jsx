@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { getChatHistory, getCurrentUser } from '../api/client';
+import { getChatHistory, getCurrentUser, getUsers } from '../api/client';
 import Alert from '../components/Alert';
 import Header from '../components/Header';
 import MessageInput from '../components/chat/MessageInput';
@@ -30,6 +30,7 @@ export default function ChatPage() {
   const [me, setMe] = useState(null);
   const [messages, setMessages] = useState([]);
   const [online, setOnline] = useState([]);
+  const [avatars, setAvatars] = useState({});
   const [error, setError] = useState('');
   const [unread, setUnread] = useState(false);
   const systemId = useRef(1);
@@ -75,6 +76,7 @@ export default function ChatPage() {
 
   useEffect(() => {
     let alive = true;
+    getUsers().then((users) => { if (alive) setAvatars(Object.fromEntries(users.map((u) => [u.username, u.avatar_url]))); }).catch(() => {});
     getCurrentUser()
       .then((user) => alive && setMe(user))
       .catch(() => {});
@@ -149,7 +151,7 @@ export default function ChatPage() {
         <div className="chat__layout">
           <section className="chat__panel">
             <div className="chat__messages" aria-live="polite" ref={listRef} onScroll={handleScroll}>
-              <MessageList messages={messages} isOwn={isOwn} />
+              <MessageList messages={messages.map((m) => ({ ...m, avatar_url: avatars[m.username] }))} isOwn={isOwn} />
             </div>
             {unread && (
               <button type="button" className="chat__new" onClick={scrollToBottom}>

@@ -75,7 +75,7 @@ export default function Header() {
         <button type="button" className="header__signout" onClick={signOut}>
           Sign out
         </button>
-        <span className="header__avatar" title={user?.email || ''}>{initials}</span>
+        <span className="header__avatar" title={user?.email || ''}>{user?.avatar_url ? <img src={user.avatar_url} alt="" width="32" height="32" style={{ objectFit: 'cover', borderRadius: '50%' }} /> : initials}</span>
       </div>
     </header>
   );

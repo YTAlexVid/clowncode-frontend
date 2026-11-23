@@ -11,7 +11,7 @@ export function formatTime(iso) {
 export default function MessageBubble({ message, own }) {
   return (
     <div className={`bubble${own ? ' bubble--own' : ''}`}>
-      {!own && <Avatar name={message.username} />}
+      {!own && <Avatar name={message.username} src={message.avatar_url} />}
       <div className="bubble__body">
         {!own && <span className="bubble__author">{message.username}</span>}
         <p className="bubble__text">{message.text}</p>

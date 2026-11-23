@@ -76,6 +76,12 @@ export async function getCurrentUser() {
 export const verifyEmail = (token) => call(async () => (await http.get('/auth/verify-email', { params: { token } })).data, 'Verification failed');
 export const resendVerification = () => call(async () => (await http.post('/auth/resend-verification')).data, 'Failed to resend verification');
 export const changeEmail = (email) => call(async () => (await http.put('/auth/email', { email })).data, 'Failed to change email');
+export const uploadAvatar = (file) => call(async () => {
+  const form = new FormData(); form.append('file', file);
+  return (await http.post('/users/me/avatar', form)).data;
+}, 'Failed to upload avatar');
+export const deleteAvatar = () => call(async () => (await http.delete('/users/me/avatar')).data, 'Failed to remove avatar');
+export const getUsers = () => MOCK_AUTH ? Promise.resolve([]) : call(async () => (await http.get('/users/')).data, 'Failed to load users');
 
 // Проверка доступности сервера (GET /health: сервер и база данных), используется индикатором в шапке
 export async function checkHealth() {
