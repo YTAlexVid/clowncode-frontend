@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { changeEmail, deleteAvatar, getCurrentUser, resendVerification, uploadAvatar } from '../api/client';
+import { changeEmail, deleteAvatar, getCurrentUser, getSubmissionStats, resendVerification, uploadAvatar } from '../api/client';
+import { Link } from 'react-router-dom';
 import Header from '../components/Header';
 
 export default function ProfilePage() {
   const [user, setUser] = useState(null);
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [stats, setStats] = useState(null);
   const [file, setFile] = useState(null);
   const [preview, setPreview] = useState(null);
   useEffect(() => {
@@ -15,6 +17,7 @@ export default function ProfilePage() {
   }, [file]);
   useEffect(() => {
     getCurrentUser().then((u) => { setUser(u); setEmail(u.email); }).catch((error) => setMessage(error.message));
+    getSubmissionStats().then(setStats).catch(() => {});
   }, []);
   const save = async (event) => {
     event.preventDefault();
@@ -31,6 +34,8 @@ export default function ProfilePage() {
     <p><label htmlFor="avatar">Avatar</label>{' '}<input id="avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={(e) => setFile(e.target.files[0] || null)} /></p>
     <button type="button" disabled={!file} onClick={async () => { try { setUser(await uploadAvatar(file)); setFile(null); setMessage('Avatar updated.'); } catch (error) { setMessage(error.message); } }}>Upload avatar</button>{' '}
     <button type="button" onClick={async () => { try { setUser(await deleteAvatar()); setFile(null); setMessage('Avatar removed.'); } catch (error) { setMessage(error.message); } }}>Remove avatar</button>
+    {stats && <p>Submissions: {stats.total} · Accepted: {stats.accepted} · Solved tasks: {stats.solved_tasks} · Success: {(stats.success_rate * 100).toFixed(1)}%</p>}
+    <p><Link to="/submissions">My submissions</Link></p>
     <p>{user.email_verified ? 'Email verified' : 'Email not verified'}</p>
     {!user.email_verified && <button type="button" onClick={resend}>Resend verification email</button>}
     <form onSubmit={save}><label htmlFor="profile-email">Email</label>{' '}
