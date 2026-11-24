@@ -86,6 +86,9 @@ export const deleteAvatar = () => call(async () => (await http.delete('/users/me
 export const getUsers = () => MOCK_AUTH ? Promise.resolve([]) : call(async () => (await http.get('/users/')).data, 'Failed to load users');
 export const getSubmissionHistory = (params) => call(async () => (await http.get('/submissions/me/history', { params })).data, 'Failed to load submissions');
 export const getSubmissionStats = () => call(async () => (await http.get('/submissions/me/stats')).data, 'Failed to load statistics');
+export const getDialogs = () => call(async () => (await http.get('/chat/dialogs')).data, 'Failed to load dialogs');
+export const getPrivateMessages = (userId) => call(async () => (await http.get(`/chat/dialogs/${userId}/messages`)).data, 'Failed to load messages');
+export const markDialogRead = (userId) => call(async () => (await http.post(`/chat/dialogs/${userId}/read`)).data, 'Failed to mark messages as read');
 export const register = (data) => call(async () => (await http.post('/auth/register', data)).data, 'Registration failed');
 
 // Проверка доступности сервера (GET /health: сервер и база данных), используется индикатором в шапке

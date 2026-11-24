@@ -78,5 +78,12 @@ export default function useChatSocket(onEvent) {
     return true;
   }, []);
 
-  return { status, send };
+  const sendPrivate = useCallback((recipientId, text) => {
+    const socket = socketRef.current;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+    socket.send(JSON.stringify({ type: 'private_message', recipient_id: recipientId, text }));
+    return true;
+  }, []);
+
+  return { status, send, sendPrivate };
 }
