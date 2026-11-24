@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { clearToken } from '../api/auth';
+import { clearToken, getRole } from '../api/auth';
 import { API_URL, checkHealth, getCurrentUser } from '../api/client';
 import './Header.scss';
 
@@ -65,6 +65,7 @@ export default function Header() {
         <Logo />
       </Link>
       <div className="header__actions">
+        {getRole() === 'admin' && <span className="header__link">Admin</span>}
         <Link to="/chat" className="header__link">
           Chat
         </Link>
