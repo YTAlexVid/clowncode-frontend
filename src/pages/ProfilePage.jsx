@@ -15,7 +15,7 @@ export default function ProfilePage() {
     catch (error) { setMessage(error.message); }
   };
   const resend = async () => {
-    try { await resendVerification(); setMessage('Verification email sent.'); }
+    try { await resendVerification(email); setMessage('If confirmation is needed, a verification email has been sent.'); }
     catch (error) { setMessage(error.message); }
   };
   return <><Header /><main className="container"><h1>Profile</h1>{user && <>
