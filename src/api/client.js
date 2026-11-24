@@ -84,6 +84,8 @@ export const uploadAvatar = (file) => call(async () => {
 }, 'Failed to upload avatar');
 export const deleteAvatar = () => call(async () => (await http.delete('/users/me/avatar')).data, 'Failed to remove avatar');
 export const getUsers = () => MOCK_AUTH ? Promise.resolve([]) : call(async () => (await http.get('/users/')).data, 'Failed to load users');
+export const getSubmissionHistory = (params) => call(async () => (await http.get('/submissions/me/history', { params })).data, 'Failed to load submissions');
+export const getSubmissionStats = () => call(async () => (await http.get('/submissions/me/stats')).data, 'Failed to load statistics');
 export const register = (data) => call(async () => (await http.post('/auth/register', data)).data, 'Registration failed');
 
 // Проверка доступности сервера (GET /health: сервер и база данных), используется индикатором в шапке
