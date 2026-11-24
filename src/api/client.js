@@ -98,13 +98,19 @@ export async function checkHealth() {
   return { mock: false };
 }
 
-export function getTasks() {
+export function getTasks(params = {}) {
   if (MOCK_TASKS) return mockGetTasks();
   return call(
-    async () => (await http.get('/tasks/', { params: { limit: 200 } })).data.map(toCatalogItem),
+    async () => (await http.get('/tasks/', { params: { limit: 200, ...params } })).data.map(toCatalogItem),
     'Failed to load tasks'
   );
 }
+
+export const getTaskForEdit = (id) => call(async () => (await http.get(`/tasks/${id}`)).data, 'Failed to load task');
+export const getTaskTestCases = (id) => call(async () => (await http.get(`/tasks/${id}/test-cases`)).data.test_cases, 'Failed to load test cases');
+export const createTask = (task) => call(async () => (await http.post('/tasks/', task)).data, 'Failed to create task');
+export const updateTask = (id, task) => call(async () => (await http.put(`/tasks/${id}`, task)).data, 'Failed to update task');
+export const deleteTask = (id) => call(async () => (await http.delete(`/tasks/${id}`)).data, 'Failed to delete task');
 
 export function getProblem(id) {
   if (MOCK_TASKS) return mockGetProblem(id);

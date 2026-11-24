@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getTasks } from '../api/client';
+import { getRole } from '../api/auth';
 import { TOPICS } from '../api/mockData';
 import DifficultyBadge from '../components/DifficultyBadge';
 import ErrorState from '../components/ErrorState';
@@ -18,16 +19,19 @@ export default function CatalogPage() {
   const [difficulty, setDifficulty] = useState(null);
   const [topic, setTopic] = useState(null);
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const [solved, setSolved] = useState(false);
+  const [sort, setSort] = useState('id');
 
   const load = useCallback(async () => {
     setStatus('loading');
     try {
-      setTasks(await getTasks());
+      setTasks(await getTasks({ search: search || undefined, solved, sort }));
       setStatus('ready');
     } catch {
       setStatus('error');
     }
-  }, []);
+  }, [search, solved, sort]);
 
   useEffect(() => {
     load();
@@ -67,10 +71,14 @@ export default function CatalogPage() {
             <h1>Task catalog</h1>
             <p>Sharpen your skills with focused algorithm challenges</p>
           </div>
+          {getRole() === 'admin' && <button type="button" onClick={() => navigate('/tasks/new')}>Create task</button>}
           {status === 'ready' && <span className="catalog__count">{filtered.length} tasks</span>}
         </div>
 
         <div className="catalog__filters">
+          <label>Search <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></label>
+          <label><input type="checkbox" checked={solved} onChange={(e) => { setSolved(e.target.checked); setPage(1); }} /> Solved by me</label>
+          <label>Sort <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="id">ID</option><option value="title">Title</option><option value="difficulty">Difficulty</option></select></label>
           <div className="catalog__group">
             <span>Difficulty</span>
             {LEVELS.map((l) => (

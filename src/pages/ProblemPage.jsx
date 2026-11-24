@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
 import { getProblem, submitSolution } from '../api/client';
+import { getRole } from '../api/auth';
 import { LANGUAGES, STARTER_CODE } from '../api/mockProblems';
 import Alert from '../components/Alert';
 import DifficultyBadge from '../components/DifficultyBadge';
@@ -117,6 +118,7 @@ export default function ProblemPage() {
       <main className="problem">
         <section className="problem__statement">
           <Link to="/tasks" className="problem__back">← Back to catalog</Link>
+          {getRole() === 'admin' && <Link to={`/tasks/${id}/edit`}>Edit task</Link>}
           <div className="problem__title">
             <h1>{problem.title}</h1>
             <DifficultyBadge level={problem.difficulty} />
