@@ -104,6 +104,7 @@ export function getTasks(params = {}) {
 }
 
 export const getTaskForEdit = (id) => call(async () => (await http.get(`/tasks/${id}`)).data, 'Failed to load task');
+export const getTaskTestCases = (id) => call(async () => (await http.get(`/tasks/${id}/test-cases`)).data.test_cases, 'Failed to load test cases');
 export const createTask = (task) => call(async () => (await http.post('/tasks/', task)).data, 'Failed to create task');
 export const updateTask = (id, task) => call(async () => (await http.put(`/tasks/${id}`, task)).data, 'Failed to update task');
 export const deleteTask = (id) => call(async () => (await http.delete(`/tasks/${id}`)).data, 'Failed to delete task');
