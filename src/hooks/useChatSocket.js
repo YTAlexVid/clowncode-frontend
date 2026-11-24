@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getToken } from '../api/auth';
 import { buildChatUrl, CLOSE_UNAUTHORIZED } from '../api/chatSocket';
 import { MOCK_AUTH } from '../api/config';
+import { log } from '../logger';
 
 const RECONNECT_BASE_MS = 1000;
 const RECONNECT_MAX_MS = 15000;
@@ -50,10 +51,12 @@ export default function useChatSocket(onEvent) {
         if (socketRef.current === socket) socketRef.current = null;
         if (cancelled) return;
         if (event.code === CLOSE_UNAUTHORIZED) {
+          log('warning', 'Chat connection unauthorized');
           setStatus('unauthorized');
           return;
         }
         attempt += 1;
+        log('warning', 'Chat connection lost');
         setStatus('reconnecting');
         timer = setTimeout(connect, Math.min(RECONNECT_BASE_MS * 2 ** (attempt - 1), RECONNECT_MAX_MS));
       };

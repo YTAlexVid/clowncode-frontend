@@ -5,6 +5,7 @@ import { mockGetTasks, mockLogin, makeError } from './mockData';
 import { mockGetProblem, mockSubmit } from './mockProblems';
 import { toCatalogItem, toProblem } from './tasks';
 import { toResult } from './submissions';
+import { log } from '../logger';
 
 export { USE_MOCK, MOCK_AUTH, MOCK_TASKS, API_URL };
 
@@ -55,6 +56,7 @@ async function call(request, fallback) {
   try {
     return await request();
   } catch (err) {
+    log('warning', `API request failed (${err.response?.status || 'network error'})`);
     throw normalize(err, fallback);
   }
 }
@@ -74,7 +76,7 @@ export async function getCurrentUser() {
 }
 
 export const verifyEmail = (token) => call(async () => (await http.get('/auth/verify-email', { params: { token } })).data, 'Verification failed');
-export const resendVerification = () => call(async () => (await http.post('/auth/resend-verification')).data, 'Failed to resend verification');
+export const resendVerification = (email) => call(async () => (await http.post('/auth/resend-verification', email ? { email } : undefined)).data, 'Failed to resend verification');
 export const changeEmail = (email) => call(async () => (await http.put('/auth/email', { email })).data, 'Failed to change email');
 export const uploadAvatar = (file) => call(async () => {
   const form = new FormData(); form.append('file', file);
@@ -87,6 +89,7 @@ export const getSubmissionStats = () => call(async () => (await http.get('/submi
 export const getDialogs = () => call(async () => (await http.get('/chat/dialogs')).data, 'Failed to load dialogs');
 export const getPrivateMessages = (userId) => call(async () => (await http.get(`/chat/dialogs/${userId}/messages`)).data, 'Failed to load messages');
 export const markDialogRead = (userId) => call(async () => (await http.post(`/chat/dialogs/${userId}/read`)).data, 'Failed to mark messages as read');
+export const register = (data) => call(async () => (await http.post('/auth/register', data)).data, 'Registration failed');
 
 // Проверка доступности сервера (GET /health: сервер и база данных), используется индикатором в шапке
 export async function checkHealth() {
@@ -104,6 +107,7 @@ export function getTasks(params = {}) {
 }
 
 export const getTaskForEdit = (id) => call(async () => (await http.get(`/tasks/${id}`)).data, 'Failed to load task');
+export const getTaskTestCases = (id) => call(async () => (await http.get(`/tasks/${id}/test-cases`)).data.test_cases, 'Failed to load test cases');
 export const createTask = (task) => call(async () => (await http.post('/tasks/', task)).data, 'Failed to create task');
 export const updateTask = (id, task) => call(async () => (await http.put(`/tasks/${id}`, task)).data, 'Failed to update task');
 export const deleteTask = (id) => call(async () => (await http.delete(`/tasks/${id}`)).data, 'Failed to delete task');
