@@ -10,6 +10,7 @@ import SubmissionsPage from './pages/SubmissionsPage';
 import PrivateChatPage from './pages/PrivateChatPage';
 import TaskEditPage from './pages/TaskEditPage';
 import RequireRole from './components/RequireRole';
+import RegisterPage from './pages/RegisterPage';
 
 // Закрытые страницы доступны только с токеном, иначе - экран входа
 function RequireAuth({ children }) {
@@ -20,6 +21,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
       <Route path="/submissions" element={<RequireAuth><SubmissionsPage /></RequireAuth>} />

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { login, MOCK_AUTH } from '../api/client';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { login, MOCK_AUTH, resendVerification } from '../api/client';
 import { saveToken } from '../api/auth';
 import Alert from '../components/Alert';
 import FormField from '../components/FormField';
@@ -27,6 +27,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState('');
 
   const onChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -62,6 +63,11 @@ export default function LoginPage() {
         </div>
 
         {apiError && <Alert onClose={() => setApiError('')}>{apiError}</Alert>}
+        {notice && <p role="status">{notice}</p>}
+        {apiError === 'Email not verified' && <button type="button" onClick={async () => {
+          try { await resendVerification(form.email); setNotice('If confirmation is needed, a verification email has been sent.'); }
+          catch (error) { setApiError(error.message); }
+        }}>Resend verification email</button>}
 
         <FormField
           id="email"
@@ -111,7 +117,7 @@ export default function LoginPage() {
         </button>
 
         <p className="login__footer">
-          No account? <a href="#signup">Sign up</a>
+          No account? <Link to="/register">Sign up</Link>
         </p>
         {MOCK_AUTH && <p className="login__hint">Demo: demo@clowncode.dev / password123</p>}
       </form>
