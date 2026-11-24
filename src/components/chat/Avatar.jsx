@@ -9,7 +9,7 @@ export function colorFor(name = '') {
   return COLORS[hash % COLORS.length];
 }
 
-export default function Avatar({ name, size = 32 }) {
+export default function Avatar({ name, size = 32, src }) {
   const initials = (name || '?').slice(0, 2).toUpperCase();
   return (
     <span
@@ -17,7 +17,7 @@ export default function Avatar({ name, size = 32 }) {
       style={{ width: size, height: size, background: colorFor(name), fontSize: Math.round(size * 0.38) }}
       aria-hidden="true"
     >
-      {initials}
+      {src ? <img src={src} alt="" width={size} height={size} style={{ objectFit: 'cover', borderRadius: '50%' }} /> : initials}
     </span>
   );
 }
