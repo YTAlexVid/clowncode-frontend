@@ -1,0 +1,18 @@
+@use '../styles/variables' as *;
+.task-edit {
+  h1 { font-size: 30px; font-weight: 500; }
+  &__subtitle { margin: 8px 0 28px; color: $text-muted; font-size: 14px; }
+  &__card { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 42px; padding: 30px; min-height: 480px; background: $surface; border: 1px solid $border; border-radius: $radius-lg; }
+  form { max-width: 800px; min-width: 0; }
+  form p { margin: 0 0 20px; }
+  label { display: grid; gap: 8px; font-size: 13px; font-weight: 600; }
+  input, select, textarea { width: 100%; min-width: 0; padding: 12px; border: 1px solid $border; border-radius: 8px; background: $bg; font: inherit; font-weight: 400; }
+  textarea { resize: vertical; min-height: 80px; }
+  &__row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  fieldset { margin: 16px 0 24px; padding: 16px; border: 1px solid $border; border-radius: 8px; }
+  fieldset div { margin-bottom: 16px; }
+  &__actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  aside h2 { font-size: 16px; margin-bottom: 12px; }
+  aside p { color: $text-muted; font-size: 14px; line-height: 1.5; }
+  @media (max-width: 700px) { &__card { grid-template-columns: 1fr; } &__row { grid-template-columns: 1fr; } }
+}
