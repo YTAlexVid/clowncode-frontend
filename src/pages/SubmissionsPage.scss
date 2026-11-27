@@ -14,6 +14,13 @@
   .is-failed { color: $danger; }
   &__pagination { display: flex; justify-content: center; gap: 8px; margin-top: 22px; }
   &__pagination button, &__pagination span { padding: 8px 12px; border: 1px solid $border; border-radius: 6px; background: $surface; }
+  &__pagination button {
+    color: $text;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { border-color: $primary; }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+  }
   &__pagination span { color: white; background: $primary; }
   @media (max-width: 700px) { &__filters { grid-template-columns: 1fr; } }
 }

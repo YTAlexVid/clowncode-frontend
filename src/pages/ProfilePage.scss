@@ -11,6 +11,28 @@
   &__avatar { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; color: $primary; background: $primary-light; font-weight: 600; }
   &__avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   &__file, form label { display: block; margin: 16px 0 8px; font-size: 13px; font-weight: 600; }
+  input[type='file'] {
+    max-width: 100%;
+    color: $text-muted;
+    font-size: 13px;
+
+    &::file-selector-button {
+      margin-inline-end: 8px;
+      padding: 8px 12px;
+      border: 1px solid $border;
+      border-radius: $radius;
+      background: $surface;
+      color: $text;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    &:hover::file-selector-button {
+      border-color: $primary;
+      color: $primary;
+    }
+  }
   &__actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
   form input { display: block; width: 100%; max-width: 380px; padding: 12px; border: 1px solid $border; border-radius: 8px; background: $bg; margin-bottom: 12px; }
   &__verified { margin: 16px 0; color: $success; font-size: 13px; }
