@@ -5,7 +5,8 @@
   @include flex-column(20px);
 
   &__head {
-    @include flex(row, space-between, flex-end, 12px);
+    @include flex(row, space-between, center, 16px);
+    flex-wrap: wrap;
 
     h1 {
       font-size: 24px;
@@ -18,6 +19,11 @@
     }
   }
 
+  &__actions {
+    @include flex(row, flex-start, center, 14px);
+    flex-wrap: wrap;
+  }
+
   &__count {
     color: $primary;
     font-size: 13px;
@@ -25,13 +31,57 @@
   }
 
   &__filters {
-    @include flex(column, flex-start, stretch, 12px);
-    padding: 14px 16px;
+    @include flex-column(14px);
+    padding: 16px;
     @include card;
+  }
 
-    @include from-desktop {
-      flex-direction: row;
-      gap: 40px;
+  &__controls {
+    display: grid;
+    gap: 12px;
+
+    @include from-tablet {
+      grid-template-columns: minmax(0, 1fr) minmax(140px, 180px) auto;
+      align-items: end;
+    }
+  }
+
+  &__field {
+    @include flex-column(6px);
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 600;
+
+    input, select {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1px solid $border;
+      border-radius: $radius;
+      background: $bg;
+      color: $text;
+      font-size: 14px;
+      font-weight: 400;
+
+      &:focus-visible {
+        outline: 2px solid $primary;
+        outline-offset: 1px;
+      }
+    }
+  }
+
+  &__checkbox {
+    @include flex(row, flex-start, center, 8px);
+    min-height: 42px;
+    font-size: 14px;
+    cursor: pointer;
+
+    input {
+      margin: 0;
+      width: 16px;
+      height: 16px;
+      accent-color: $primary;
     }
   }
 

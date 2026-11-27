@@ -48,6 +48,7 @@
 
 .header {
   @include flex(row, space-between, center, 12px);
+  flex-wrap: wrap;
   padding: 12px 16px;
   background: $surface;
   border-bottom: 1px solid $border;
@@ -62,6 +63,8 @@
 
   &__actions {
     @include flex(row, flex-end, center, 12px);
+    flex-wrap: wrap;
+    margin-inline-start: auto;
   }
 
   &__link {

@@ -57,6 +57,9 @@ export default function CatalogPage() {
   };
 
   const reset = () => {
+    setSearch('');
+    setSolved(false);
+    setSort('id');
     setDifficulty(null);
     setTopic(null);
     setPage(1);
@@ -71,14 +74,44 @@ export default function CatalogPage() {
             <h1>Task catalog</h1>
             <p>Sharpen your skills with focused algorithm challenges</p>
           </div>
-          {getRole() === 'admin' && <button type="button" onClick={() => navigate('/tasks/new')}>Create task</button>}
-          {status === 'ready' && <span className="catalog__count">{filtered.length} tasks</span>}
+          <div className="catalog__actions">
+            {status === 'ready' && <span className="catalog__count">{filtered.length} tasks</span>}
+            {getRole() === 'admin' && (
+              <button className="btn btn--primary" type="button" onClick={() => navigate('/tasks/new')}>
+                Create task
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="catalog__filters">
-          <label>Search <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} /></label>
-          <label><input type="checkbox" checked={solved} onChange={(e) => { setSolved(e.target.checked); setPage(1); }} /> Solved by me</label>
-          <label>Sort <select value={sort} onChange={(e) => setSort(e.target.value)}><option value="id">ID</option><option value="title">Title</option><option value="difficulty">Difficulty</option></select></label>
+          <div className="catalog__controls">
+            <label className="catalog__field">
+              Search
+              <input type="search" value={search} onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }} />
+            </label>
+            <label className="catalog__field">
+              Sort
+              <select value={sort} onChange={(event) => {
+                setSort(event.target.value);
+                setPage(1);
+              }}>
+                <option value="id">ID</option>
+                <option value="title">Title</option>
+                <option value="difficulty">Difficulty</option>
+              </select>
+            </label>
+            <label className="catalog__checkbox">
+              <input type="checkbox" checked={solved} onChange={(event) => {
+                setSolved(event.target.checked);
+                setPage(1);
+              }} />
+              Solved by me
+            </label>
+          </div>
           <div className="catalog__group">
             <span>Difficulty</span>
             {LEVELS.map((l) => (
@@ -86,6 +119,7 @@ export default function CatalogPage() {
                 key={l}
                 type="button"
                 className={`chip${difficulty === l ? ' chip--active' : ''}`}
+                aria-pressed={difficulty === l}
                 onClick={() => toggle(difficulty, l, setDifficulty)}
               >
                 {l}
@@ -99,6 +133,7 @@ export default function CatalogPage() {
                 key={t}
                 type="button"
                 className={`chip${topic === t ? ' chip--active' : ''}`}
+                aria-pressed={topic === t}
                 onClick={() => toggle(topic, t, setTopic)}
               >
                 {t}

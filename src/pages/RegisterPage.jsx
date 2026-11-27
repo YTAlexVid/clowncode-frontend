@@ -24,7 +24,7 @@ export default function RegisterPage() {
     <Logo large /><h1>Create account</h1>
     {error && <Alert onClose={() => setError('')}>{error}</Alert>}
     {complete ? <><p role="status">Check your email for a verification link before signing in.</p>
-      <button type="button" onClick={() => resendVerification(form.email).catch((err) => setError(err.message))}>Resend verification email</button></> : <>
+      <button className="btn btn--secondary" type="button" onClick={() => resendVerification(form.email).catch((err) => setError(err.message))}>Resend verification email</button></> : <>
       {MOCK_AUTH && <p>Registration requires a real backend.</p>}
       <FormField id="username" name="username" label="Username" required maxLength={50} value={form.username} onChange={change} />
       <FormField id="email" name="email" type="email" label="Email" required value={form.email} onChange={change} />
