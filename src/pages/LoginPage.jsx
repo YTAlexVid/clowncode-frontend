@@ -1,4 +1,4 @@
-import LanguageSwitch from '../components/LanguageSwitch';
+import PageTools from '../components/PageTools';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -59,7 +59,7 @@ export default function LoginPage() {
   return (
     <main className="login">
       <form className="login__card" onSubmit={onSubmit} noValidate>
-        <LanguageSwitch />
+        <PageTools />
         <Logo large />
         <div className="login__intro">
           <h1>{t('Welcome Back!')}</h1>

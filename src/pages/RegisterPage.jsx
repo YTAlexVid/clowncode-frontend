@@ -1,4 +1,4 @@
-import LanguageSwitch from '../components/LanguageSwitch';
+import PageTools from '../components/PageTools';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,7 +24,7 @@ export default function RegisterPage() {
     finally { setPending(false); }
   };
   return <main className="login"><form className="login__card" onSubmit={submit}>
-    <LanguageSwitch />
+    <PageTools />
         <Logo large /><h1>{t('Create account')}</h1>
     {error && <Alert onClose={() => setError('')}>{t(error)}</Alert>}
     {complete ? <><p role="status">{t('Check your email for a verification link before signing in.')}</p>

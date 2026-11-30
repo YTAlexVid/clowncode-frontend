@@ -1,4 +1,4 @@
-import LanguageSwitch from '../components/LanguageSwitch';
+import PageTools from '../components/PageTools';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -32,7 +32,7 @@ export default function VerifyEmailPage() {
     catch (error) { setNotice(error.message); }
   };
   return <div className="verify-page">
-    <header className="verify-page__header"><Link to="/"><Logo /></Link><LanguageSwitch /></header>
+    <header className="verify-page__header"><Link to="/"><Logo /></Link><PageTools /></header>
     <main className="verify-page__content">
       <h1>{t('Verify your email')}</h1><p className="verify-page__subtitle">{t('Open the confirmation link sent to your email address.')}</p>
       <p className="verify-page__banner" role="status">{t(message)}</p>
