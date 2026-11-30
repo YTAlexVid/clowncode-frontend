@@ -1,3 +1,5 @@
+import LanguageSwitch from '../components/LanguageSwitch';
+import { useLanguage } from '../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { resendVerification, verifyEmail } from '../api/client';
@@ -11,6 +13,7 @@ function verifyOnce(token) {
 }
 
 export default function VerifyEmailPage() {
+  const { t } = useLanguage();
   const [params] = useSearchParams();
   const [message, setMessage] = useState('Verifying your email…');
   const [email, setEmail] = useState('');
@@ -29,18 +32,18 @@ export default function VerifyEmailPage() {
     catch (error) { setNotice(error.message); }
   };
   return <div className="verify-page">
-    <header className="verify-page__header"><Link to="/"><Logo /></Link></header>
+    <header className="verify-page__header"><Link to="/"><Logo /></Link><LanguageSwitch /></header>
     <main className="verify-page__content">
-      <h1>Verify your email</h1><p className="verify-page__subtitle">Open the confirmation link sent to your email address.</p>
-      <p className="verify-page__banner" role="status">{message}</p>
-      <section className="verify-page__card"><h2>Check your inbox</h2>
-        <form onSubmit={resend}><label htmlFor="verify-email-address">Email address</label>
+      <h1>{t('Verify your email')}</h1><p className="verify-page__subtitle">{t('Open the confirmation link sent to your email address.')}</p>
+      <p className="verify-page__banner" role="status">{t(message)}</p>
+      <section className="verify-page__card"><h2>{t('Check your inbox')}</h2>
+        <form onSubmit={resend}><label htmlFor="verify-email-address">{t('Email address')}</label>
           <input id="verify-email-address" type="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="name@example.com" />
-          <button className="btn btn--primary" type="submit">Resend email</button>
+          <button className="btn btn--primary" type="submit">{t('Resend email')}</button>
         </form>
-        {notice && <p role="status">{notice}</p>}
-        <p className="verify-page__hint">The confirmation link expires after 24 hours.</p>
-        <Link to="/">Back to sign in</Link>
+        {notice && <p role="status">{t(notice)}</p>}
+        <p className="verify-page__hint">{t('The confirmation link expires after 24 hours.')}</p>
+        <Link to="/">{t('Back to sign in')}</Link>
       </section>
     </main>
   </div>;
