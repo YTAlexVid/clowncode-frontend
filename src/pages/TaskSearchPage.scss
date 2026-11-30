@@ -1,0 +1,73 @@
+@use '../styles/variables' as *;
+
+.task-search {
+  display: grid;
+  gap: 20px;
+
+  &__form,
+  &__result {
+    padding: 18px;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
+    background: $surface;
+  }
+
+  &__form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 14px;
+  }
+
+  &__form label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &__form input,
+  &__form select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    color: $text;
+    background: $bg;
+    border: 1px solid $border;
+    border-radius: $radius;
+  }
+
+  &__query,
+  &__actions,
+  &__error {
+    grid-column: 1 / -1;
+  }
+
+  &__actions,
+  &__metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__error { color: $danger; }
+
+  &__count,
+  &__metadata { color: $text-muted; }
+
+  &__results {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  &__result {
+    display: grid;
+    gap: 8px;
+    overflow-wrap: anywhere;
+  }
+
+  &__result h2 { font-size: 18px; }
+}

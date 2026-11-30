@@ -1,4 +1,4 @@
-import LanguageSwitch from './LanguageSwitch';
+import PageTools from './PageTools';
 import { useLanguage } from '../i18n/LanguageProvider';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -42,20 +42,21 @@ function ServerStatus() {
   );
 }
 
-export default function Header() {
+export default function Header({ guest = false }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
 
   useEffect(() => {
     let alive = true;
+    if (guest) return undefined;
     getCurrentUser()
       .then((u) => alive && setUser(u))
       .catch(() => {});
     return () => {
       alive = false;
     };
-  }, []);
+  }, [guest]);
 
   const signOut = () => {
     clearToken();
@@ -66,23 +67,26 @@ export default function Header() {
 
   return (
     <header className="header">
-      <Link to="/tasks" className="header__logo">
+      <Link to={guest ? "/" : "/tasks"} className="header__logo">
         <Logo />
       </Link>
       <div className="header__actions">
-        {user && user.email_verified === false && <Link to="/profile" className="header__link">{t('Verify email')}</Link>}
-        <Link to="/profile" className="header__link">{t('Profile')}</Link>
-        {getRole() === 'admin' && <Link to="/tasks/new" className="header__link">{t('Admin')}</Link>}
-        <Link to="/chat" className="header__link">
-          {t('Chat')}
-        </Link>
-        <Link to="/messages" className="header__link">{t('Messages')}</Link>
-        <ServerStatus />
-        <LanguageSwitch />
-        <button type="button" className="header__signout" onClick={signOut}>
-          {t('Sign out')}
-        </button>
-        <span className="header__avatar" title={user?.email || ''}>{user?.avatar_url ? <img src={user.avatar_url} alt="" width="32" height="32" style={{ objectFit: 'cover', borderRadius: '50%' }} /> : initials}</span>
+        {!guest && <>
+          {user && user.email_verified === false && <Link to="/profile" className="header__link">{t('Verify email')}</Link>}
+          <Link to="/profile" className="header__link">{t('Profile')}</Link>
+          {getRole() === 'admin' && <Link to="/tasks/new" className="header__link">{t('Admin')}</Link>}
+          <Link to="/chat" className="header__link">
+            {t('Chat')}
+          </Link>
+          <Link to="/messages" className="header__link">{t('Messages')}</Link>
+          <ServerStatus />
+          <button type="button" className="header__signout" onClick={signOut}>
+            {t('Sign out')}
+          </button>
+          <span className="header__avatar" title={user?.email || ''}>{user?.avatar_url ? <img src={user.avatar_url} alt="" width="32" height="32" style={{ objectFit: 'cover', borderRadius: '50%' }} /> : initials}</span>
+        </>}
+        {guest && <Link to="/" className="header__link">{t('Sign in')}</Link>}
+        <PageTools />
       </div>
     </header>
   );

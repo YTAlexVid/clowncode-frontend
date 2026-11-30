@@ -56,6 +56,7 @@ async function call(request, fallback) {
   try {
     return await request();
   } catch (err) {
+    if (err.code === 'ERR_CANCELED') throw err;
     log('warning', `API request failed (${err.response?.status || 'network error'})`);
     throw normalize(err, fallback);
   }
@@ -153,4 +154,22 @@ export async function saveLanguagePreference(language) {
   }
   return call(async () => (await http.put(LANGUAGE_PREFERENCE_URL, { language }, { withCredentials: true })).data,
     'Failed to save the language');
+}
+
+export function searchTasks(params, signal) {
+  if (MOCK_TASKS) {
+    return mockGetTasks().then((tasks) => {
+      const { q, topic, author_id, date_from, date_to, sort, limit, skip } = params;
+      const words = q?.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+      const matches = tasks.filter((task) => {
+        if (author_id || date_from || date_to || (topic && topic !== task.topic)) return false;
+        const content = `${task.title} ${task.topic}`.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu);
+        return words.every((word) => content.includes(word));
+      });
+      if (sort === 'title') matches.sort((a, b) => a.title.localeCompare(b.title));
+      return { items: matches.slice(skip, skip + limit), total: matches.length };
+    });
+  }
+  return call(async () => (await http.get('/tasks/search', { params, signal })).data,
+    'Failed to search tasks');
 }
