@@ -1,0 +1,22 @@
+@use '../styles/variables' as *;
+
+.language-switch {
+  text-align: end;
+
+  select {
+    max-width: 100%;
+    border: 1px solid $border;
+    border-radius: 8px;
+    padding: 5px 8px;
+    background: $surface;
+    color: $text;
+    font: inherit;
+    font-size: 13px;
+  }
+
+  [role='status'] {
+    display: block;
+    color: $danger;
+    font-size: 12px;
+  }
+}

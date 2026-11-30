@@ -3,7 +3,7 @@
 .verify-page {
   min-height: 100vh;
   background: radial-gradient(circle at 5% 8%, $primary-light 0, $primary-light 105px, transparent 106px), $bg;
-  &__header { background: $surface; border-bottom: 1px solid $border; padding: 14px max(24px, calc((100vw - 1320px) / 2)); }
+  &__header { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: $surface; border-bottom: 1px solid $border; padding: 14px max(24px, calc((100vw - 1320px) / 2)); }
   &__content { max-width: 1120px; margin: 0 auto; padding: 36px 20px 80px; }
   h1 { font-size: 30px; font-weight: 500; }
   &__subtitle, &__hint { color: $text-muted; font-size: 14px; margin-top: 8px; }

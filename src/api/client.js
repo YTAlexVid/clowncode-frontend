@@ -137,3 +137,20 @@ export function getChatHistory({ limit = 50, beforeId } = {}) {
     'Failed to load the chat history'
   );
 }
+
+const LANGUAGE_PREFERENCE_URL = '/preferences/language';
+
+export async function getLanguagePreference() {
+  if (USE_MOCK) return { language: localStorage.getItem('clowncode.lang') || 'en' };
+  return call(async () => (await http.get(LANGUAGE_PREFERENCE_URL, { withCredentials: true })).data,
+    'Failed to load the language');
+}
+
+export async function saveLanguagePreference(language) {
+  if (USE_MOCK) {
+    localStorage.setItem('clowncode.lang', language);
+    return { language };
+  }
+  return call(async () => (await http.put(LANGUAGE_PREFERENCE_URL, { language }, { withCredentials: true })).data,
+    'Failed to save the language');
+}

@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getTasks } from '../api/client';
@@ -13,6 +14,7 @@ const LEVELS = ['Easy', 'Medium', 'Hard'];
 const PAGE_SIZE = 5;
 
 export default function CatalogPage() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [tasks, setTasks] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ready | error
@@ -71,14 +73,14 @@ export default function CatalogPage() {
       <main className="container catalog">
         <div className="catalog__head">
           <div>
-            <h1>Task catalog</h1>
-            <p>Sharpen your skills with focused algorithm challenges</p>
+            <h1>{t('Task catalog')}</h1>
+            <p>{t('Sharpen your skills with focused algorithm challenges')}</p>
           </div>
           <div className="catalog__actions">
-            {status === 'ready' && <span className="catalog__count">{filtered.length} tasks</span>}
+            {status === 'ready' && <span className="catalog__count">{t('{count} tasks', { count: filtered.length })}</span>}
             {getRole() === 'admin' && (
               <button className="btn btn--primary" type="button" onClick={() => navigate('/tasks/new')}>
-                Create task
+                {t('Create task')}
               </button>
             )}
           </div>
@@ -87,21 +89,21 @@ export default function CatalogPage() {
         <div className="catalog__filters">
           <div className="catalog__controls">
             <label className="catalog__field">
-              Search
+              {t('Search')}
               <input type="search" value={search} onChange={(event) => {
                 setSearch(event.target.value);
                 setPage(1);
               }} />
             </label>
             <label className="catalog__field">
-              Sort
+              {t('Sort')}
               <select value={sort} onChange={(event) => {
                 setSort(event.target.value);
                 setPage(1);
               }}>
                 <option value="id">ID</option>
-                <option value="title">Title</option>
-                <option value="difficulty">Difficulty</option>
+                <option value="title">{t('Title')}</option>
+                <option value="difficulty">{t('Difficulty')}</option>
               </select>
             </label>
             <label className="catalog__checkbox">
@@ -109,11 +111,11 @@ export default function CatalogPage() {
                 setSolved(event.target.checked);
                 setPage(1);
               }} />
-              Solved by me
+              {t('Solved by me')}
             </label>
           </div>
           <div className="catalog__group">
-            <span>Difficulty</span>
+            <span>{t('Difficulty')}</span>
             {LEVELS.map((l) => (
               <button
                 key={l}
@@ -122,12 +124,12 @@ export default function CatalogPage() {
                 aria-pressed={difficulty === l}
                 onClick={() => toggle(difficulty, l, setDifficulty)}
               >
-                {l}
+                {t(l)}
               </button>
             ))}
           </div>
           <div className="catalog__group">
-            <span>Topic</span>
+            <span>{t('Topic')}</span>
             {topics.map((t) => (
               <button
                 key={t}
@@ -142,13 +144,13 @@ export default function CatalogPage() {
           </div>
         </div>
 
-        {status === 'loading' && <Spinner label="Loading tasks…" />}
+        {status === 'loading' && <Spinner label={t('Loading tasks…')} />}
 
         {status === 'error' && (
           <ErrorState
-            title="Failed to load tasks"
-            text="Check your connection and try again"
-            actionLabel="Retry"
+            title={t('Failed to load tasks')}
+            text={t('Check your connection and try again')}
+            actionLabel={t('Retry')}
             onAction={load}
           />
         )}
@@ -156,8 +158,8 @@ export default function CatalogPage() {
         {status === 'ready' && filtered.length === 0 && (
           <ErrorState
             tone="empty"
-            title="No tasks match your filters"
-            actionLabel="Reset filters"
+            title={t('No tasks match your filters')}
+            actionLabel={t('Reset filters')}
             onAction={reset}
           />
         )}
@@ -177,9 +179,9 @@ export default function CatalogPage() {
               ))}
             </ul>
 
-            <nav className="pagination" aria-label="Pagination">
+            <nav className="pagination" aria-label={t('Pagination')}>
               <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>
-                Previous
+                {t('Previous')}
               </button>
               {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
                 <button
@@ -192,7 +194,7 @@ export default function CatalogPage() {
                 </button>
               ))}
               <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)}>
-                Next
+                {t('Next')}
               </button>
             </nav>
           </>
