@@ -1,0 +1,31 @@
+name: Security
+on:
+  pull_request:
+    branches: [main, "release/*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Node dependency audit
+        run: npm audit --audit-level=high
+      - name: Build and scan frontend image
+        if: always()
+        run: |
+          docker build -t clowncode-security:frontend .
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.0 image --severity HIGH,CRITICAL --exit-code 1 clowncode-security:frontend
+      - name: Secret history review
+        if: always()
+        run: |
+          git rev-list --count HEAD
+          docker run --rm -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.2 git --redact /repo
