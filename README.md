@@ -21,6 +21,23 @@ docker compose up --build
 
 **Проверка:** откройте http://localhost:8080 — должна показаться форма входа ClownCode, в шапке после входа — индикатор «API online». Подробности и типичные проблемы — [`docs/deployment.md`](https://github.com/YTAlexVid/clowncode-backend/blob/main/docs/deployment.md) в репозитории backend.
 
+### Запуск с Docker Compose
+
+Разместите клоны `backend` и `frontend` в соседних папках под этими именами.
+Из `backend/deploy` скопируйте `.env.example` в `.env`
+(`cp .env.example .env` или `copy .env.example .env` в CMD) и задайте
+`DB_PASSWORD` и `SECRET_KEY`.
+
+```bash
+docker compose up --build -d --wait
+docker compose exec backend python scripts/seed_tasks.py
+```
+
+Откройте http://localhost:8080. Проверьте http://localhost:8080/api/health.
+При смене `WEB_PORT` используйте новый порт. Клиент обращается к `/api` через Nginx.
+Команда `docker compose down` останавливает стенд и сохраняет тома базы и аватаров.
+Подробности находятся в [инструкции backend](https://github.com/YTAlexVid/clowncode-backend/blob/main/README.md).
+
 ## Структура репозитория
 
 | Папка | Содержимое |
