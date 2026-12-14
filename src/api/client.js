@@ -84,7 +84,7 @@ export const uploadAvatar = (file) => call(async () => {
   return (await http.post('/users/me/avatar', form)).data;
 }, 'Failed to upload avatar');
 export const deleteAvatar = () => call(async () => (await http.delete('/users/me/avatar')).data, 'Failed to remove avatar');
-export const getUsers = () => MOCK_AUTH ? Promise.resolve([]) : call(async () => (await http.get('/users/')).data, 'Failed to load users');
+export const getUsers = (params) => MOCK_AUTH ? Promise.resolve([]) : call(async () => (await http.get('/users/', { params })).data, 'Failed to load users');
 export const getSubmissionHistory = (params) => call(async () => (await http.get('/submissions/me/history', { params })).data, 'Failed to load submissions');
 export const getSubmissionStats = () => call(async () => (await http.get('/submissions/me/stats')).data, 'Failed to load statistics');
 export const getDialogs = () => call(async () => (await http.get('/chat/dialogs')).data, 'Failed to load dialogs');
@@ -173,3 +173,6 @@ export function searchTasks(params, signal) {
   return call(async () => (await http.get('/tasks/search', { params, signal })).data,
     'Failed to search tasks');
 }
+
+export const updateUsername = (id, username) => call(async () =>
+  (await http.put(`/users/${id}`, { username })).data, 'Could not save the username');
