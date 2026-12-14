@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getChatHistory, getCurrentUser, getUsers } from '../api/client';
@@ -27,6 +28,7 @@ function mergeHistory(prev, history) {
 
 // Страница группового чата: история по HTTP, новые сообщения, список online и системные события по WebSocket.
 export default function ChatPage() {
+  const { t: translate } = useLanguage();
   const [me, setMe] = useState(null);
   const [messages, setMessages] = useState([]);
   const [online, setOnline] = useState([]);
@@ -37,8 +39,8 @@ export default function ChatPage() {
   const listRef = useRef(null);
   const stickToBottom = useRef(true);
 
-  const addSystem = useCallback((text) => {
-    setMessages((prev) => [...prev, { id: `system-${systemId.current++}`, type: 'system', text }]);
+  const addSystem = useCallback((text, values) => {
+    setMessages((prev) => [...prev, { id: `system-${systemId.current++}`, type: 'system', text, values }]);
   }, []);
 
   const handleEvent = useCallback(
@@ -53,11 +55,11 @@ export default function ChatPage() {
               ? prev
               : [...prev, { user_id: event.user_id, username: event.username }]
           );
-          addSystem(`${event.username} joined the chat`);
+          addSystem("{name} joined the chat", { name: event.username });
           break;
         case 'user_left':
           setOnline((prev) => prev.filter((u) => u.user_id !== event.user_id));
-          addSystem(`${event.username} left the chat`);
+          addSystem("{name} left the chat", { name: event.username });
           break;
         case 'message':
           setMessages((prev) => (prev.some((m) => m.id === event.id) ? prev : [...prev, event]));
@@ -136,17 +138,17 @@ export default function ChatPage() {
       <Header />
       <main className="container chat">
         <div className="chat__head">
-          <h1>Support chat</h1>
-          <p>Group chat for all users who are online</p>
+          <h1>{translate("Support chat")}</h1>
+          <p>{translate("Group chat for all users who are online")}</p>
         </div>
 
-        {STATUS_TEXT[status] && <p className={`chat__status chat__status--${status}`}>{STATUS_TEXT[status]}</p>}
+        {STATUS_TEXT[status] && <p className={`chat__status chat__status--${status}`}>{translate(STATUS_TEXT[status])}</p>}
         {status === 'unauthorized' && (
           <Alert>
-            Your session has expired. <Link to="/">Sign in again</Link>
+            {translate("Your session has expired.")} <Link to="/">{translate("Sign in again")}</Link>
           </Alert>
         )}
-        {error && <Alert onClose={() => setError('')}>{error}</Alert>}
+        {error && <Alert onClose={() => setError('')}>{translate(error)}</Alert>}
 
         <div className="chat__layout">
           <section className="chat__panel">
@@ -155,7 +157,7 @@ export default function ChatPage() {
             </div>
             {unread && (
               <button type="button" className="chat__new" onClick={scrollToBottom}>
-                New messages ↓
+                {translate("New messages ↓")}
               </button>
             )}
             <MessageInput onSend={handleSend} disabled={status !== 'open'} />

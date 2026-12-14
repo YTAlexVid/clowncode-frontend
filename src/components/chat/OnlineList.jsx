@@ -1,15 +1,17 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import Avatar from './Avatar';
 import './chat.scss';
 
 // Панель «Online»: список пользователей с зеленой точкой и счетчиком
 export default function OnlineList({ users, currentUsername }) {
+  const { t: translate } = useLanguage();
   return (
     <>
       <h2>
-        Online <span className="online__count">{users.length}</span>
+        {translate("Online")} <span className="online__count">{users.length}</span>
       </h2>
       {users.length === 0 ? (
-        <p className="chat__empty">Nobody is online</p>
+        <p className="chat__empty">{translate("Nobody is online")}</p>
       ) : (
         <ul className="online__list">
           {users.map((user) => (
@@ -20,7 +22,7 @@ export default function OnlineList({ users, currentUsername }) {
               </span>
               <span className="online__name">
                 {user.username}
-                {user.username === currentUsername && <small> (you)</small>}
+                {user.username === currentUsername && <small> {translate("(you)")}</small>}
               </span>
             </li>
           ))}

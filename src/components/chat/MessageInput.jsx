@@ -1,3 +1,4 @@
+import { useLanguage } from '../../i18n/LanguageProvider';
 import { useState } from 'react';
 import './chat.scss';
 
@@ -5,6 +6,7 @@ export const MAX_LENGTH = 1000;
 
 // Поле ввода: Enter отправляет, счетчик символов появляется при приближении к лимиту
 export default function MessageInput({ onSend, disabled = false }) {
+  const { t: translate } = useLanguage();
   const [text, setText] = useState('');
   const trimmed = text.trim();
 
@@ -21,12 +23,12 @@ export default function MessageInput({ onSend, disabled = false }) {
         <input
           className="chat__input"
           type="text"
-          placeholder="Введите ваше сообщение..."
+          placeholder={translate("Write a message...")}
           value={text}
           maxLength={MAX_LENGTH}
           disabled={disabled}
           onChange={(e) => setText(e.target.value)}
-          aria-label="Message"
+          aria-label={translate("Message")}
         />
         {text.length > MAX_LENGTH - 100 && (
           <span className="chat__counter">
@@ -35,7 +37,7 @@ export default function MessageInput({ onSend, disabled = false }) {
         )}
       </div>
       <button type="submit" className="btn btn--primary" disabled={disabled || !trimmed}>
-        Send
+        {translate("Send")}
       </button>
     </form>
   );

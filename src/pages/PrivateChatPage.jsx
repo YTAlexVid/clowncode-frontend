@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider';
 import { useCallback, useEffect, useState } from 'react';
 import { getCurrentUser, getDialogs, getPrivateMessages, getUsers, markDialogRead } from '../api/client';
 import Header from '../components/Header';
@@ -5,7 +6,10 @@ import Avatar from '../components/chat/Avatar';
 import useChatSocket from '../hooks/useChatSocket';
 import './PrivateChatPage.scss';
 
+const CONNECTION = { connecting: "Connecting", reconnecting: "Reconnecting", unauthorized: "Offline", mock: "Offline", closed: "Offline" };
+
 export default function PrivateChatPage() {
+  const { t: translate } = useLanguage();
   const [me, setMe] = useState(null);
   const [users, setUsers] = useState([]);
   const [dialogs, setDialogs] = useState([]);
@@ -43,27 +47,27 @@ export default function PrivateChatPage() {
   const activeUser = users.find((u) => u.id === Number(selected));
   const visibleUsers = users.filter((u) => u.id !== me?.id && u.username.toLowerCase().includes(search.toLowerCase()));
   return <><Header /><main className="container private-chat">
-    <h1>{selected ? `Messages / ${activeUser?.username || 'Conversation'}` : 'Messages'}</h1>
-    <p className="private-chat__subtitle">{selected ? 'Private conversation' : 'Choose a conversation to continue'}</p>
-    {status !== 'open' && <p className="private-chat__status">Connection: {status}</p>}{error && <p role="alert">{error}</p>}
+    <h1>{selected ? `${translate("Messages")} / ${activeUser?.username || translate("Conversation")}` : translate("Messages")}</h1>
+    <p className="private-chat__subtitle">{translate(selected ? "Private conversation" : "Choose a conversation to continue")}</p>
+    {status !== 'open' && <p className="private-chat__status">{translate("Connection: {status}", { status: translate(CONNECTION[status] || status) })}</p>}{error && <p role="alert">{translate(error)}</p>}
     {!selected ? <section className="private-chat__card">
-      <label className="private-chat__search">Search users<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Find a user" /></label>
+      <label className="private-chat__search">{translate("Search users")}<input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={translate("Find a user")} /></label>
       <ul className="private-chat__dialogs">{visibleUsers.map((user) => {
         const dialog = dialogs.find((item) => item.user_id === user.id);
         return <li key={user.id}><button type="button" onClick={() => setSelected(String(user.id))}>
           <Avatar name={user.username} src={user.avatar_url} size={36} />
-          <span className="private-chat__person"><strong>{user.username}</strong><small>{online.includes(user.id) ? 'Online' : 'Offline'}</small></span>
-          <span className="private-chat__preview">{dialog?.last_message?.text || 'Start a conversation'}</span>
-          {dialog?.unread > 0 && <span className="private-chat__unread">{dialog.unread} unread</span>}
+          <span className="private-chat__person"><strong>{user.username}</strong><small>{online.includes(user.id) ? translate("Online") : translate("Offline")}</small></span>
+          <span className="private-chat__preview">{dialog?.last_message?.text || translate("Start a conversation")}</span>
+          {dialog?.unread > 0 && <span className="private-chat__unread">{translate("Unread: {count}", { count: dialog.unread })}</span>}
         </button></li>;
       })}</ul>
     </section> : <section className="private-chat__card private-chat__conversation">
-      <button className="private-chat__back" type="button" onClick={() => { setSelected(''); setMessages([]); }}>← All conversations</button>
-      <div className="private-chat__recipient"><Avatar name={activeUser?.username} src={activeUser?.avatar_url} size={36} /><span><strong>{activeUser?.username}</strong><small>{online.includes(Number(selected)) ? 'Online' : 'Offline'}</small></span></div>
+      <button className="private-chat__back" type="button" onClick={() => { setSelected(''); setMessages([]); }}>{translate("← All conversations")}</button>
+      <div className="private-chat__recipient"><Avatar name={activeUser?.username} src={activeUser?.avatar_url} size={36} /><span><strong>{activeUser?.username}</strong><small>{online.includes(Number(selected)) ? translate("Online") : translate("Offline")}</small></span></div>
       <ul className="private-chat__messages">{messages.map((message) => <li key={message.id} className={message.sender_id === me?.id ? 'is-own' : ''}>
-        <small>{message.sender_id === me?.id ? 'You' : activeUser?.username}</small><p>{message.text}</p>
+        <small>{message.sender_id === me?.id ? translate("You") : activeUser?.username}</small><p>{message.text}</p>
       </li>)}</ul>
-      <form onSubmit={submit}><label htmlFor="private-text">Write a message</label><div><input id="private-text" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder="Write a message..." /><button className="btn btn--primary" disabled={status !== 'open'} type="submit">Send</button></div></form>
+      <form onSubmit={submit}><label htmlFor="private-text">{translate("Write a message")}</label><div><input id="private-text" value={text} maxLength={1000} onChange={(e) => setText(e.target.value)} placeholder={translate("Write a message...")} /><button className="btn btn--primary" disabled={status !== 'open'} type="submit">{translate("Send")}</button></div></form>
     </section>}
   </main></>;
 }
