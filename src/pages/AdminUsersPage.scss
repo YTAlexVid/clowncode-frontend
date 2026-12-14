@@ -1,0 +1,18 @@
+.admin-users {
+  display: grid;
+  gap: 1rem;
+
+  label { display: grid; gap: .35rem; max-width: 22rem; }
+  input { padding: .5rem; border: 1px solid #aeb8c7; border-radius: .4rem; }
+  &__edit { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+  &__list { list-style: none; padding: 0; margin: 0; }
+  &__list li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid #aeb8c7;
+  }
+}

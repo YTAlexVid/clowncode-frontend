@@ -74,6 +74,7 @@ export default function Header({ guest = false }) {
         {!guest && <>
           {user && user.email_verified === false && <Link to="/profile" className="header__link">{t('Verify email')}</Link>}
           <Link to="/profile" className="header__link">{t('Profile')}</Link>
+          {getRole() === 'admin' && <Link to="/admin/users" className="header__link">{t('Manage users')}</Link>}
           {getRole() === 'admin' && <Link to="/tasks/new" className="header__link">{t('Admin')}</Link>}
           <Link to="/chat" className="header__link">
             {t('Chat')}
