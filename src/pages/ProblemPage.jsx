@@ -1,3 +1,4 @@
+import { useLanguage } from '../i18n/LanguageProvider';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Editor from '@monaco-editor/react';
@@ -18,6 +19,7 @@ const starterFor = (problem, language) =>
   problem?.starterCode?.[language] ?? STARTER_CODE[language];
 
 export default function ProblemPage() {
+  const { t: translate } = useLanguage();
   const { id } = useParams();
   const [problem, setProblem] = useState(null);
   const [loadStatus, setLoadStatus] = useState('loading'); // loading | ready | error | notfound
@@ -81,20 +83,20 @@ export default function ProblemPage() {
       <div className="page">
         <Header />
         <main className="container">
-          {loadStatus === 'loading' && <Spinner label="Loading problem…" />}
+          {loadStatus === 'loading' && <Spinner label={translate("Loading problem…")} />}
           {loadStatus === 'error' && (
             <ErrorState
-              title="Failed to load the problem"
-              text="Check your connection and try again"
-              actionLabel="Retry"
+              title={translate("Failed to load the problem")}
+              text={translate("Check your connection and try again")}
+              actionLabel={translate("Retry")}
               onAction={loadProblem}
             />
           )}
           {loadStatus === 'notfound' && (
             <ErrorState
               tone="empty"
-              title="Problem not found"
-              actionLabel="Back to catalog"
+              title={translate("Problem not found")}
+              actionLabel={translate("Back to catalog")}
               onAction={() => window.history.back()}
             />
           )}
@@ -108,8 +110,8 @@ export default function ProblemPage() {
       <Header />
       {toast && (
         <Toast
-          message={toast}
-          actionLabel="Retry"
+          message={translate(toast)}
+          actionLabel={translate("Retry")}
           onAction={submit}
           onClose={() => setToast('')}
         />
@@ -117,27 +119,27 @@ export default function ProblemPage() {
 
       <main className="problem">
         <section className="problem__statement">
-          <Link to="/tasks" className="problem__back">← Back to catalog</Link>
-          {getRole() === 'admin' && <Link to={`/tasks/${id}/edit`}>Edit task</Link>}
+          <Link to="/tasks" className="problem__back">{translate("← Back to catalog")}</Link>
+          {getRole() === 'admin' && <Link to={`/tasks/${id}/edit`}>{translate("Edit task")}</Link>}
           <div className="problem__title">
             <h1>{problem.title}</h1>
             <DifficultyBadge level={problem.difficulty} />
           </div>
           <p className="problem__topic">
-            Topic: {problem.topic}
-            {problem.acceptance && ` · Acceptance ${problem.acceptance}`}
+            {translate("Topic")}: {problem.topic}
+            {problem.acceptance && ` · ${translate("Acceptance {rate}", { rate: problem.acceptance })}`}
           </p>
           <p className="problem__intro">{problem.intro}</p>
 
           {problem.examples.length > 0 && (
             <>
-              <h3>Examples</h3>
+              <h3>{translate("Examples")}</h3>
               {problem.examples.map((ex, i) => (
                 <div className="problem__example" key={i}>
-                  <div><b>Input:</b> <code>{ex.input}</code></div>
-                  <div><b>Output:</b> <code>{ex.output}</code></div>
+                  <div><b>{translate("Input:")}</b> <code>{ex.input}</code></div>
+                  <div><b>{translate("Output:")}</b> <code>{ex.output}</code></div>
                   {ex.explanation && (
-                    <div className="problem__explanation"><b>Explanation:</b> {ex.explanation}</div>
+                    <div className="problem__explanation"><b>{translate("Explanation:")}</b> {ex.explanation}</div>
                   )}
                 </div>
               ))}
@@ -146,7 +148,7 @@ export default function ProblemPage() {
 
           {problem.constraints.length > 0 && (
             <>
-              <h3>Constraints</h3>
+              <h3>{translate("Constraints")}</h3>
               <ul>
                 {problem.constraints.map((c) => (
                   <li key={c}>{c}</li>
@@ -158,7 +160,7 @@ export default function ProblemPage() {
 
         <section className="problem__workspace">
           <div className="problem__toolbar">
-            <select value={language} onChange={changeLanguage} aria-label="Language">
+            <select value={language} onChange={changeLanguage} aria-label={translate("Language")}>
               {LANGUAGES.map((l) => (
                 <option key={l.id} value={l.id}>{l.label}</option>
               ))}
@@ -169,7 +171,7 @@ export default function ProblemPage() {
               onClick={submit}
               disabled={phase === 'running'}
             >
-              {phase === 'running' ? 'Running…' : 'Submit'}
+              {translate(phase === "running" ? "Running…" : "Submit")}
             </button>
           </div>
 
@@ -187,13 +189,13 @@ export default function ProblemPage() {
             />
           </div>
 
-          {formError && <Alert onClose={() => setFormError('')}>{formError}</Alert>}
+          {formError && <Alert onClose={() => setFormError('')}>{translate(formError)}</Alert>}
 
           <div className="problem__result">
             {phase === 'idle' && !formError && (
-              <p className="problem__placeholder">Test results will appear here after you submit.</p>
+              <p className="problem__placeholder">{translate("Test results will appear here after you submit.")}</p>
             )}
-            {phase === 'running' && <Spinner label="Running tests…" />}
+            {phase === 'running' && <Spinner label={translate("Running tests…")} />}
             {phase === 'done' && result && <ResultBlock result={result} />}
           </div>
         </section>

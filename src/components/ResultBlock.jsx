@@ -1,15 +1,17 @@
+import { useLanguage } from '../i18n/LanguageProvider';
 import './feedback.scss';
 
-const LABELS = { accepted: 'Accepted', wrong_answer: 'Wrong Answer', runtime_error: 'Runtime Error', time_limit: 'Time Limit Exceeded' };
+const LABELS = { accepted: 'Accepted', wrong_answer: 'Wrong answer', runtime_error: 'Runtime error', time_limit: 'Time limit' };
 
 export default function ResultBlock({ result }) {
+  const { t: translate } = useLanguage();
   const accepted = result.status === 'accepted';
   return (
     <section className={`result result--${accepted ? 'ok' : 'fail'}`}>
       <header className="result__head">
-        <strong>{LABELS[result.status] || result.status}</strong>
+        <strong>{translate(LABELS[result.status] || result.status)}</strong>
         <span>
-          {result.passed} of {result.total} tests passed · {result.runtimeMs} ms
+          {translate("{passed} of {total} tests passed · {time} ms", { passed: result.passed, total: result.total, time: result.runtimeMs })}
         </span>
       </header>
       <ul className="result__tests">
@@ -20,8 +22,8 @@ export default function ResultBlock({ result }) {
               <div>{t.name}</div>
               {!t.passed && (
                 <div className="result__diff">
-                  <div>Expected: <code>{t.expected}</code></div>
-                  <div>Actual: <code>{t.actual}</code></div>
+                  <div>{translate("Expected:")} <code>{t.expected}</code></div>
+                  <div>{translate("Actual:")} <code>{t.actual}</code></div>
                 </div>
               )}
             </div>
