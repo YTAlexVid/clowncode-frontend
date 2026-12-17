@@ -6,6 +6,11 @@ import TaskSearchPage from './TaskSearchPage';
 import { LanguageProvider } from '../i18n/LanguageProvider';
 import { searchTasks, getLanguagePreference, saveLanguagePreference } from '../api/client';
 
+vi.mock(import('../api/auth'), async (importOriginal) => ({
+  ...(await importOriginal()),
+  getToken: () => null,
+}));
+
 vi.mock('../api/client', () => ({
   searchTasks: vi.fn(),
   getLanguagePreference: vi.fn().mockResolvedValue({ language: 'en' }),
